@@ -3,7 +3,7 @@
 [![CI](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/ci.yml/badge.svg)](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/ci.yml)
 [![Security Check](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/security.yml/badge.svg)](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/security.yml)
 
-[最新のリリース](https://github.com/Sh1n1230/PunctuationToggle/releases/latest) ・ ライセンス: [MPL-2.0](LICENSE)
+[最新のリリース](https://github.com/Sh1n1230/PunctuationToggle/releases/latest) ・ ライセンス: [MIT](LICENSE)
 
 PunctuationToggle は、指定したキーを単独で押すことで、日本語入力の句読点設定を「、。」と「，．」の間で即座に切り替える常駐アプリケーションです。macOS と Windows の双方に対応しています。
 
@@ -277,14 +277,6 @@ PunctuationToggle への機能提案、不具合の修正、およびドキュ�
 
 ## ライセンス
 
-本ソフトウェアは [Mozilla Public License 2.0](LICENSE)（MPL-2.0）のもとで公開されています。
-
-> This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-
-MPL-2.0 の規定に基づき、本ソフトウェアのソースコードを改変して頒布する場合は、改変部分のソースコードを同一の MPL-2.0 ライセンスのもとで公開する必要があります（改変を含まない独立した別ファイルや、組み合わされた別コード全体へライセンス義務が波及することはありません）。
-
-なお、v1.3.0 以前のバージョンは MIT License で公開されており、該当バージョンは引き続き MIT License のもとで利用可能です。ライセンス改定前に MIT License で取り込んだ第三者による変更については、[NOTICE.md](NOTICE.md) に原著作者の著作権表示および許諾表示を保持しています。
-
-MPL-2.0 の告知文（Exhibit A）はリポジトリ直下の [LICENSE](LICENSE) に集約しています。ただし、単一ファイルとして独立利用が可能な句読点変換コマンドの各ソースコード（`converters/` 内の `punctuation_converter.py`、`punctuation_converter.rs`、`PunctuationConverter.cs`）については、ファイル先頭に告知文を個別に記載しています。
+本ソフトウェアは [MIT License](LICENSE) のもとで公開されています。外部の方から受け入れた変更の著作権表示は [NOTICE.md](NOTICE.md) にあります。
 
 また、ベンチマーク用の検証データ `converters/benchmark/wikipedia_programming.txt` はウィキペディア日本語版の記事から引用したものであり、[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) に準拠します（詳細は [出典表記](converters/benchmark/ATTRIBUTION.md) を参照してください）。
