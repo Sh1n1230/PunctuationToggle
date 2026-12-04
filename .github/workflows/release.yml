@@ -2,7 +2,7 @@
 # 内容を確認してから、GitHub のリリース画面で公開すること。
 #
 # 配布用ファイルのビルドに影響するファイル（このワークフロー、両 OS のアプリのソースとプロジェクトの設定、
-# リリースのジョブで動くテスト、SDK の版と NuGet の設定、zip に入れる LICENSE、版を確かめる変換コマンド）を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでを確かめ、
+# リリースのジョブで動くテスト、SDK の版と NuGet の設定、zip に入れる LICENSE）を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでを確かめ、
 # できたファイルを Actions の成果物として保存する。CI のビルドとは条件が違う（Windows 版は自己完結型の単一ファイル、
 # macOS 版はユニバーサルバイナリ）ため、タグを付けて初めて失敗することがないようにする。
 # 公開リポジトリでは GitHub ホストのランナーは無料のため、ソースの変更も対象にしている。
@@ -33,8 +33,6 @@ on:
       - macOS/Package.swift
       - testdata/**
       - nuget.config
-      # version ジョブが版を確かめる変換コマンド
-      - converters/punctuation_converter.py
 
 # ジョブごとに必要な権限だけを付ける
 permissions: {}
@@ -131,14 +129,6 @@ jobs:
           echo "macOS 版: $macos_version"
           if [ -z "$windows_version" ] || [ "$macos_version" != "$windows_version" ]; then
             echo "::error::Windows 版（Directory.Build.props の Version）と macOS 版（MARKETING_VERSION）のバージョン番号が一致しません。"
-            exit 1
-          fi
-          # 変換コマンドの --version の版（Python 実装の VERSION）も同じ番号にする
-          converter=converters/punctuation_converter.py
-          converter_version=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' "$converter")
-          echo "$converter: $converter_version"
-          if [ "$converter_version" != "$windows_version" ]; then
-            echo "::error::$converter の版（$converter_version）が、Windows 版のバージョン番号（$windows_version）と一致しません。"
             exit 1
           fi
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "${GITHUB_REF_NAME#v}" != "$windows_version" ]; then

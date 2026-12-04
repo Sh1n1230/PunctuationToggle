@@ -37,13 +37,13 @@ App Sandbox の代わりに、Hardened Runtime を有効にし、ネットワー
 
 ### ソースコード
 
-アプリ本体（`macOS/PunctuationToggle/`・`Windows/PunctuationToggle/`・`Windows/PunctuationToggle.Core/`）と変換コマンド（`converters/`）には、ネットワークを使うコード（`URLSession`・`HttpClient`・ソケットなど）がありません。次のスクリプトで何も見つからないことを確かめられます。CI の「コーディング規約」ジョブも同じスクリプトを実行し、見つかったら失敗します。
+アプリ本体（`macOS/PunctuationToggle/`・`Windows/PunctuationToggle/`・`Windows/PunctuationToggle.Core/`）には、ネットワークを使うコード（`URLSession`・`HttpClient`・ソケットなど）がありません。次のスクリプトで何も見つからないことを確かめられます。CI の「コーディング規約」ジョブも同じスクリプトを実行し、見つかったら失敗します。
 
 ```sh
 .github/scripts/check_no_network.sh
 ```
 
-パターン（スクリプトの中に書いてあります）は、macOS の `URLSession`・`NSURLConnection`・`URLRequest`・Network.framework（`NWConnection`・`nw_connection_*`）・CFNetwork・URL を渡すと通信しうる `Data(contentsOf:)`、Windows の `System.Net`・`HttpClient`・`WinHttp*`・`InternetOpen*`、ソケット、変換コマンドの `urllib`・`std::net` などです。ただし、見つからないことは「通信しない」ことの証明にはなりません。P/Invoke で名前を変えて呼ぶ場合や、実行時にライブラリを読み込む場合などは見つけられないため、下の「配布されたファイル」と「動いているアプリ」の確認と組み合わせてください。
+パターン（スクリプトの中に書いてあります）は、macOS の `URLSession`・`NSURLConnection`・`URLRequest`・Network.framework（`NWConnection`・`nw_connection_*`）・CFNetwork・URL を渡すと通信しうる `Data(contentsOf:)`、Windows の `System.Net`・`HttpClient`・`WinHttp*`・`InternetOpen*`、ソケットなどです。ただし、見つからないことは「通信しない」ことの証明にはなりません。P/Invoke で名前を変えて呼ぶ場合や、実行時にライブラリを読み込む場合などは見つけられないため、下の「配布されたファイル」と「動いているアプリ」の確認と組み合わせてください。
 
 例外は、メニューの「最新版を確認…」で Releases のページの URL をブラウザーに渡す処理（`NSWorkspace.open`・`Process.Start`）だけで、通信するのはブラウザーです。
 
@@ -72,16 +72,6 @@ App Sandbox の代わりに、Hardened Runtime を有効にし、ネットワー
   Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue
   Get-NetUDPEndpoint -OwningProcess $ids -ErrorAction SilentlyContinue
   ```
-
-## 変換コマンド
-
-変換コマンド（`converters/`）は、Releases の配布物には含まれず、利用者がソースのファイルを入手して実行します（報告の対象であることは SECURITY.md のとおりです）。常駐アプリとは扱うものが違うため、次のように考えています。
-
-- 入力は利用者のファイルで、信頼しない前提で扱います。改行の無い巨大な入力でもメモリを使い切らないよう、一定の量ずつ読みます。
-- UTF-8 として正しくない入力は、置き換え文字に変えて黙って出力を変えることはせず、エラーにします（終了コード 1）。
-- 通信せず、ファイルも書きません。読み書きは標準入出力だけです（上の `check_no_network.sh` の対象にも含めています）。
-- 依存は Python の標準ライブラリだけです。
-- 利用者が自分で書き換えたスクリプトの実行や、信頼できない場所から入手した変換コマンドの実行は、対象外です。
 
 ## 診断用のログ
 

@@ -10,7 +10,6 @@ body:
       options:
         - macOS 版
         - Windows 版
-        - 変換コマンド（converters/）
         - そのほか（文書・CI など）
     validations: {required: true}
   - type: textarea

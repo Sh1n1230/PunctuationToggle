@@ -31,8 +31,8 @@ python=python3
 command -v python3 >/dev/null || python=python
 
 run_check "CI 用のスクリプトのテスト" "$python" "$python -m unittest discover -s .github/scripts/tests"
-run_check "Python（ruff）" ruff "ruff check converters .github/scripts && ruff format --check --diff converters .github/scripts"
-run_check "Python（mypy）" mypy "mypy --strict --python-version 3.10 converters/punctuation_converter.py converters/tests/*.py .github/scripts/*.py .github/scripts/tests/*.py"
+run_check "Python（ruff）" ruff "ruff check .github/scripts && ruff format --check --diff .github/scripts"
+run_check "Python（mypy）" mypy "mypy --strict --python-version 3.10 .github/scripts/*.py .github/scripts/tests/*.py"
 run_check "シェルスクリプト（ShellCheck）" shellcheck "git ls-files -z '*.sh' | xargs -0 shellcheck"
 run_check "シェルスクリプト（変数のすぐ後ろの文字）" git ".github/scripts/check_shell_variable_names.sh"
 run_check "Markdown のリンク" "$python" "$python .github/scripts/check_markdown_links.py"

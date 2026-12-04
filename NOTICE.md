@@ -1,6 +1,6 @@
 # MIT License で受け入れた変更
 
-PunctuationToggle は MIT License で公開しています。次の外部の方の Pull Request を MIT License のもとで受け入れました。MIT License の条件に従い、各作者の著作権表示と許諾表示を次のとおり残します。変換コマンドのベンチマーク（`converters/benchmark/`）は #338 で削除しましたが、過去の版に含まれるため記録は残します。
+PunctuationToggle は MIT License で公開しています。次の外部の方の Pull Request を MIT License のもとで受け入れました。MIT License の条件に従い、各作者の著作権表示と許諾表示を次のとおり残します。変換コマンド（`converters/`）は #338 で削除しましたが、過去の版に含まれるため記録は残します。
 
 | Pull Request | 作者 | 変更したファイル |
 |---|---|---|

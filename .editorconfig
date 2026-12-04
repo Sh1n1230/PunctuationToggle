@@ -28,12 +28,6 @@ indent_style = tab
 [*.{csproj,props}]
 indent_size = 2
 
-# テストデータは改行コードや末尾の改行の有無を含めてそのまま扱う
-[converters/tests/cases/**]
-charset = unset
-end_of_line = unset
-insert_final_newline = unset
-trim_trailing_whitespace = unset
 
 [*.cs]
 # P/Invoke で読み込む DLL を System32 からだけ探すようにする（exe と同じフォルダーの同名の DLL を読み込まない）。

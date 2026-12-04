@@ -1,8 +1,8 @@
-# リポジトリの Python（変換コマンドの Python 実装・テストと、.github/scripts の CI 用のスクリプト）の ruff の設定。
+# リポジトリの Python（.github/scripts の CI 用のスクリプトとそのテスト）の ruff の設定。
 # CI の「コーディング規約」ジョブで使う。
 
-# 対応する最も古い Python（converters/README.md の「必要なツール」と CI の converters-python ジョブの 3.10）に合わせ、
-# その版で使えない書き方を提案させない
+# lint.sh の mypy の --python-version と同じ 3.10 に合わせ、その版で使えない書き方を提案させない
+# （もとは変換コマンドが対応する最も古い版。変換コマンドを削除した後も、CI 用のスクリプトの書き方をそろえるため残す）
 target-version = "py310"
 
 [lint]
@@ -12,5 +12,4 @@ extend-select = ["I", "N", "UP", "B"]
 
 [lint.per-file-ignores]
 # テスト名は日本語の文にする（CLAUDE.md）。日本語には大文字・小文字が無いため、N802 の対象外にする
-"converters/tests/test_*.py" = ["N802"]
 ".github/scripts/tests/test_*.py" = ["N802"]
