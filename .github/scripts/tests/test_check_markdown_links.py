@@ -57,5 +57,39 @@ class CheckTest(unittest.TestCase):
         self.assertIn("無い見出し", problems[1])
 
 
+class CheckRepositoryAnchorsTest(unittest.TestCase):
+    def test_Markdown以外のファイルにあるこのリポジトリのURLの見出しを確かめる(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "docs").mkdir()
+            (root / "README.md").write_text("# 検証の手順\n", encoding="utf-8")
+            (root / "docs" / "guide.md").write_text("# 使い方\n", encoding="utf-8")
+            (root / "image.png").write_bytes(b"\x89PNG\r\n\x1a\n\xff\xfe")
+            workflow = root / "release.yml"
+            workflow.write_text(
+                'echo "https://github.com/$GITHUB_REPOSITORY#検証の手順"\n'
+                "url: https://github.com/${{ github.repository }}#検証の手順\n"
+                "https://github.com/someone/PunctuationToggle/blob/main/docs/guide.md#使い方）。\n"
+                'echo "https://github.com/$GITHUB_REPOSITORY#古い見出し"\n'
+                "https://github.com/someone/PunctuationToggle/blob/main/docs/missing.md#x\n"
+                "https://github.com/other/Project#見出しは確かめない\n",
+                encoding="utf-8",
+            )
+            original = check_markdown_links.REPOSITORY_ROOT
+            check_markdown_links.REPOSITORY_ROOT = root
+            try:
+                problems = check_markdown_links.check_repository_anchors(
+                    [workflow, root / "image.png"]
+                )
+            finally:
+                check_markdown_links.REPOSITORY_ROOT = original
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("release.yml:4", problems[0])
+        self.assertIn("古い見出し", problems[0])
+        self.assertIn("docs/missing.md", problems[1])
+
+
 if __name__ == "__main__":
     unittest.main()
