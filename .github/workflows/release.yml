@@ -91,7 +91,7 @@ jobs:
             echo
             echo "ソースコード: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME （Mozilla Public License 2.0）"
             echo
-            echo "起動する前に、ダウンロードしたファイルを確かめてください: https://github.com/$GITHUB_REPOSITORY#ダウンロードしたファイルの確認"
+            echo "起動する前に、ダウンロードしたファイルを確かめてください: https://github.com/$GITHUB_REPOSITORY#ダウンロードしたファイルの検証"
             echo
             echo '```sh'
             echo "gh attestation verify <ファイル> --repo $GITHUB_REPOSITORY"
