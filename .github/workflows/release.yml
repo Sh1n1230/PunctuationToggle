@@ -86,10 +86,10 @@ jobs:
             echo "CHANGELOG.md に $version の項目がありません。" >&2
             exit 1
           fi
-          # MPL-2.0 の 3.2 により、実行形式を配布するときはソースコードの入手方法を示す
+          # 配布するファイルと同じ版のソースコードの場所を示す
           {
             echo
-            echo "ソースコード: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME （Mozilla Public License 2.0）"
+            echo "ソースコード: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME （MIT License）"
             echo
             echo "起動する前に、ダウンロードしたファイルを確かめてください: https://github.com/$GITHUB_REPOSITORY#ダウンロードしたファイルの検証"
             echo

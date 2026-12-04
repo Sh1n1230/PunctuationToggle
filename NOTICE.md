@@ -1,6 +1,6 @@
 # MIT License で受け入れた変更
 
-PunctuationToggle は v1.3.0 の後に、ライセンスを MIT License から Mozilla Public License 2.0（MPL-2.0）に変えました（#102）。ライセンスを変える前に、次の外部の方の Pull Request を MIT License のもとで受け入れています。これらの変更を含むファイルは、リポジトリ全体としては MPL-2.0 で配布していますが、各作者が書いた部分は、作者の著作権表示と MIT License の許諾表示を次のとおり残します（MIT License の条件）。
+PunctuationToggle は MIT License で公開しています。次の外部の方の Pull Request を MIT License のもとで受け入れました。MIT License の条件に従い、各作者の著作権表示と許諾表示を次のとおり残します。
 
 | Pull Request | 作者 | 変更したファイル |
 |---|---|---|
@@ -9,9 +9,7 @@ PunctuationToggle は v1.3.0 の後に、ライセンスを MIT License から M
 | #119 | Jeff（jdotc1） | `.github/PULL_REQUEST_TEMPLATE.md` |
 | #120 | Jeff（jdotc1） | `CHANGELOG.md`、`converters/punctuation_converter.py`、`converters/tests/run_tests.sh`、`converters/tests/test_sigint.py` |
 | #121 | Jeff（jdotc1） | `converters/tests/cases/bom/`、`converters/tests/cases/cr_only/` |
-| #309 | bfs2021 | `converters/benchmark/run_benchmark.sh`（Pull Request を出した時点の main は MIT License だったため、ここに含める） |
-
-作者から MPL-2.0 で提供することへの同意を得た場合は、その返答へのリンクをこの表に加え、該当の行を消してかまいません。
+| #309 | bfs2021 | `converters/benchmark/run_benchmark.sh` |
 
 ---
 

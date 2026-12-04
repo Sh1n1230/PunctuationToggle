@@ -1,6 +1,6 @@
 # 開発ガイド
 
-PunctuationToggle への貢献を歓迎します。送っていただいたコードは、本リポジトリと同じ [Mozilla Public License 2.0](LICENSE) のもとで公開されます。不具合の報告や要望は [Issues](https://github.com/Sh1n1230/PunctuationToggle/issues) へ、修正は Pull Request でお送りください。参加にあたっては [行動規範](CODE_OF_CONDUCT.md) を守ってください。
+PunctuationToggle への貢献を歓迎します。送っていただいたコードは、本リポジトリと同じ [MIT License](LICENSE) のもとで公開されます。不具合の報告や要望は [Issues](https://github.com/Sh1n1230/PunctuationToggle/issues) へ、修正は Pull Request でお送りください。参加にあたっては [行動規範](CODE_OF_CONDUCT.md) を守ってください。
 
 ## ディレクトリ構成
 
@@ -172,7 +172,7 @@ make test-random
 - 名前は省略せずに、役割が分かるものにします（`rl`・`br`・`cp` のような略語や、1文字の変数名は使いません。ループの添字も `index` などにします）。
 - 数値の意味が分からない定数（キーコードやレジストリのビットなど）は、名前を付けた定数にして、出典や意味をコメントに書きます。
 - コメントとユーザーに表示する文字列は日本語で書きます。コメントには「何をしているか」よりも「なぜそうしているか」を書きます。
-- ソースファイルには、ライセンスの告知を入れません（ルートの LICENSE で示します）。例外は、1つのファイルだけで持ち出して使える変換コマンドの3つの実装で、先頭に `SPDX-License-Identifier: MPL-2.0` と MPL-2.0 の告知（Exhibit A）を入れます。
+- ソースファイルには、ライセンスの告知を入れません（ルートの LICENSE で示します）。例外は、1つのファイルだけで持ち出して使える変換コマンドの3つの実装で、先頭に `SPDX-License-Identifier: MIT` と著作権表示を入れます。
 - 文書（README・CONTRIBUTING など）は、「です・ます」の易しい文体で書きます。「〜である」「〜して差し支えない」のような硬い言い回しや、難しい漢語は避けます。
 - 警告はエラーとして扱います。macOS 版はアプリ（`SWIFT_TREAT_WARNINGS_AS_ERRORS`・`GCC_TREAT_WARNINGS_AS_ERRORS`）と Core の `Package.swift`（`treatAllWarnings(as: .error)`）、Windows 版と変換コマンドの C# 実装は `TreatWarningsAsErrors` と .NET のコード分析（`AnalysisLevel=latest-recommended`）を有効にしています。警告が出ない状態を保ってください。
 - 変換コマンドは、すべての言語で同じ仕様（オプション、終了コード、入出力をバイト単位で保つこと）を守ります。仕様を変えるときはすべての実装と `tests/cases/` を同時に更新します。
