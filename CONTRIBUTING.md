@@ -141,7 +141,7 @@ CI では、両 OS の Core の単体テストのカバレッジを集計し、A
 
 今の運用を書き起こしたものです。
 
-- main には直接 push せず、ブランチを作って Pull Request を送ります。main のルールセット「protect main」で、Pull Request を経由すること（承認の数は 0）と、CI の次のジョブが成功していることを必須にしています: 「macOS アプリ」「Windows アプリ」「コーディング規約」。CI のジョブの名前を変えたり、マトリックスの版を変えたりしたときは、ルールセットの必須のチェックも合わせて変えてください（変えないと、Pull Request がいつまでもマージできません）。リリースのワークフローのジョブ（変更したファイルによって動かないことがある）と Security Check は、必須にしていません。main の削除と force push も禁止しています。
+- main には直接 push せず、ブランチを作って Pull Request を送ります。main のルールセット「protect main」で、Pull Request を経由すること（承認の数は 0）と、CI の次のジョブが成功していること（「macOS アプリ」「Windows アプリ」「コーディング規約」）と、CodeQL の結果に high 以上のセキュリティの検出が無いこと（Require code scanning results）を必須にしています。CI のジョブの名前を変えたり、マトリックスの版を変えたりしたときは、ルールセットの必須のチェックも合わせて変えてください（変えないと、Pull Request がいつまでもマージできません）。リリースのワークフローのジョブ（変更したファイルによって動かないことがある）は、必須にしていません。コードの検査は CodeQL の default setup（actions・C#・Swift。PR と週に1回）、依存の脆弱性は Dependabot、秘密情報は secret scanning と push protection が受け持ち、それらの結果のトリアージに Aikido（GitHub App）を入れています。どれもリポジトリの設定で動くので、ワークフローはありません。main の削除と force push も禁止しています。
 - ブランチ名は `<種類>/<内容を表す英語の短い名前>` にします（例: `fix/windows-trigger-key-save-failure`、`feat/windows-tray-icon-dpi`、`ci/lint`）。リリースは `release/vX.Y.Z` です。
 - 種類は [Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) のものを使います: `feat`（機能の追加）・`fix`（不具合の修正）・`docs`（文書）・`test`（テスト）・`refactor`（動作を変えない整理）・`perf`（性能）・`build`（ビルドの設定・依存）・`ci`（CI）・`chore`（そのほか）。
 - コミットメッセージと Pull Request のタイトルは、`<種類>: <日本語の説明>` にします（例: `fix: Windows 版で、切り替えキーを保存できなくても異常終了しないようにする`）。説明の句読点は「、。」で、文末の「。」は付けません。リリースの Pull Request は `vX.Y.Z をリリースする` です。
