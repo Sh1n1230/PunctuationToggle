@@ -129,6 +129,7 @@ v1.3.0 より後の Windows 版のリリースには、実行ファイルに含�
 
   ```powershell
   Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'PunctuationToggle' -ErrorAction SilentlyContinue
+  Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name 'PunctuationToggle' -ErrorAction SilentlyContinue
   Remove-Item -Path 'HKCU:\Software\PunctuationToggle' -Recurse -ErrorAction SilentlyContinue
   ```
 
@@ -225,7 +226,7 @@ Microsoft IME の句読点設定は、レジストリキー `HKCU\Software\Micro
 
 IME の設定画面で「、．」（2）や「，。」（3）が選ばれていた場合、切り替えキーを押すと「，．」（0）へ切り替わり、以降は「、。」と「，．」を行き来します。
 
-本ツール独自の設定値は、レジストリの `HKCU\Software\PunctuationToggle` に保存されます。「ログイン時に起動」は `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` に登録されます。Windows の設定画面やタスクマネージャーの「スタートアップ アプリ」で無効化された状態は、非公開のレジストリ値（`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`）に反映されます。本ツールはこの値を読み取るのみで強制的な書き換えは行いません。無効化を検知した場合はメニューに「（Windows の設定で無効）」と表示し、クリック時に Windows の設定画面で有効化するよう案内します。
+本ツール独自の設定値は、レジストリの `HKCU\Software\PunctuationToggle` に保存されます。「ログイン時に起動」は `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` に登録されます。Windows の設定画面やタスクマネージャーの「スタートアップ アプリ」で無効化された状態は、非公開のレジストリ値（`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`）に反映されます。本ツールはこの値を読み取るのみで強制的な書き換えは行いません。無効化を検知した場合はメニューに「（Windows の設定で無効）」と表示し、クリック時に Windows の設定画面で有効化するよう案内します。ただし、アンインストールの手順（`uninstall.ps1` と上のコマンド）では、この値のうち本ツールの分（`PunctuationToggle`）も消します。残すと、入れ直した後に「ログイン時に起動」をオンにしても自動起動しないためです。
 
 ### 動作を確認した OS 環境
 
