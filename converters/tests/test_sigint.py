@@ -1,8 +1,8 @@
 """入力待ちの Ctrl+C で、内部のトレースバックなどを表示せずに終了することを確認する。
 
 使い方: python3 tests/test_sigint.py [実行コマンド]
-  実行コマンドを省略すると Python 実装を確かめる（例: python3 tests/test_sigint.py bin/punctuation_converter_rust）。
-  `tests/run_tests.sh` が、ビルドされているすべての実装に対して実行する。
+  実行コマンドを省略すると Python 実装を確かめる（例: python3 tests/test_sigint.py "python3 punctuation_converter.py"）。
+  `tests/run_tests.sh` が、実行できるすべての実装に対して実行する。
 """
 
 import os
@@ -27,7 +27,7 @@ command = DEFAULT_COMMAND
 # 起動を待つ時間の上限（秒）。CI の遅いランナーでも足りる長さ
 STARTUP_TIMEOUT_SECONDS = 10
 
-# 入力に流すデータ。どの実装の読み込みの単位（64 KiB）や書き出しのバッファより大きくし、
+# 入力に流すデータ。実装の読み込みの単位（64 KiB）や書き出しのバッファより大きくし、
 # 実装の内部の大きさに依存せずに、何かしらの出力が出るようにする
 INPUT_TEXT = b"a" * (1 << 20)
 

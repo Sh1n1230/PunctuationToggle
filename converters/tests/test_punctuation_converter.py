@@ -1,6 +1,6 @@
 """変換コマンドの Python 実装の main を、プロセスを起動せずに確かめる。
 
-使い方: python3 tests/test_punctuation_converter.py（`make test` から実行する）
+使い方: python3 tests/test_punctuation_converter.py（`tests/run_tests.sh` から実行する）
 """
 
 import io

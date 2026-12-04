@@ -169,7 +169,7 @@ macOS のファンクションキー（F1〜F12）は、システム設定（「
 
 ### 既存文書の一括変換コマンド
 
-テキストファイル内に含まれる句読点を一括して変換するコマンドラインツールを、C#・Python・Rust の3言語で提供しています（[`converters/`](converters/)）。正規の UTF-8 テキストに対しては全言語の実装で同一の変換結果（バイト列単位で一致）を出力します。詳細な使用方法やベンチマークに基づく言語選定の指針は [converters/README.md](converters/README.md) を参照してください。
+テキストファイルの句読点をまとめて変換するコマンドを、Python で用意しています（[`converters/`](converters/)）。詳しい使い方は [converters/README.md](converters/README.md) を見てください。
 
 変換コマンドは Releases の配布物には含めていません。Python 実装はファイル1つで動作するため、[`converters/punctuation_converter.py`](converters/punctuation_converter.py) のページの「Download raw file」からそのファイルだけをダウンロードすれば、リポジトリを取得しなくても利用できます（Python 3.10 以降が必要です）。
 
@@ -278,5 +278,3 @@ PunctuationToggle への機能提案、不具合の修正、およびドキュ�
 ## ライセンス
 
 本ソフトウェアは [MIT License](LICENSE) のもとで公開されています。外部の方から受け入れた変更の著作権表示は [NOTICE.md](NOTICE.md) にあります。
-
-また、ベンチマーク用の検証データ `converters/benchmark/wikipedia_programming.txt` はウィキペディア日本語版の記事から引用したものであり、[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) に準拠します（詳細は [出典表記](converters/benchmark/ATTRIBUTION.md) を参照してください）。

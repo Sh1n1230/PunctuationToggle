@@ -55,5 +55,5 @@ body:
     id: steps
     attributes:
       label: 再現手順
-      description: 常駐アプリは、問題が起きるアプリがあれば記載してください。変換コマンドは、使った実装（Rust・C#・Python）と実行したコマンド、終了コード、入力の例（できれば `od -c 入力.txt | head` などのバイト列）を書いてください。
+      description: 常駐アプリは、問題が起きるアプリがあれば記載してください。変換コマンドは、実行したコマンド、終了コード、入力の例（できれば `od -c 入力.txt | head` などのバイト列）を書いてください。
     validations: {required: true}

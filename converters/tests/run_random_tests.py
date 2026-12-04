@@ -1,9 +1,9 @@
-"""ランダムに作った入力で、各言語の実装が同じ仕様を満たすかを確かめる。
+"""ランダムに作った入力で、変換コマンドの実装が仕様を満たすかを確かめる。
 
 tests/cases/ の固定のケースでは狙いにくい組み合わせ（改行の種類・全角半角・絵文字・BOM の混在、
 読み込みの区切りをまたぐ長さ）を、毎回違う入力で確かめる。確かめる性質は次のとおり。
 
-- 出力が、句読点だけを置き換えた期待どおりのバイト列になる（実装どうしも一致する）
+- 出力が、句読点だけを置き換えた期待どおりのバイト列になる
 - 変換は冪等（変換した結果をもう一度変換しても変わらない）
 - 「、。」→「，．」→「、。」と戻すと、逆変換だけをした結果と同じになる
 - 成功したときは標準エラー出力が空
@@ -15,9 +15,10 @@ tests/cases/ と同じ形（input.txt・to_comma_period.txt・to_touten_kuten.tx
 固定のケースにしたい場合は、そのディレクトリーを tests/cases/ に移す。
 
 使い方: python3 tests/run_random_tests.py [実装名...]
+  実装名を省略するとすべての実装（今は python だけ）を確かめる。
   RANDOM_SEED=<0 以上 2**32 未満の整数> で乱数の種を、RANDOM_CASES=<1 以上の整数> でケースの数を指定できる。
   RANDOM_FAILURES_DIR=<ディレクトリー> で失敗した入力の保存先を指定できる（既定は一時ディレクトリー）。
-  ビルドされていない実装は SKIP になる。REQUIRE_ALL=1 では SKIP も失敗にする。
+  実行環境が無い実装は SKIP になる。REQUIRE_ALL=1 では SKIP も失敗にする。
 """
 
 import io
@@ -37,7 +38,7 @@ EXIT_USAGE_ERROR = 2
 
 
 def invalid_utf8_message(data: bytes) -> bytes:
-    """UTF-8 として正しくない入力のときに、3つの実装が標準エラー出力に書くメッセージ。
+    """UTF-8 として正しくない入力のときに、標準エラー出力に書くメッセージ。
 
     位置は、正しくないバイト列の最初のバイトが何バイト目か（1 から）と、何行目か（LF で数える）。
     """
@@ -119,26 +120,15 @@ TO_COMMA_PERIOD = str.maketrans({"、": "，", "。": "．"})
 TO_TOUTEN_KUTEN = str.maketrans({"，": "、", "．": "。"})
 
 
-def executable(path: Path) -> list[str] | None:
-    """実行ファイルがあれば、それを実行するコマンド。Windows では .exe の付いたファイルを探す。"""
-    if os.name == "nt":
-        path = path.with_name(path.name + ".exe")
-    return [str(path)] if path.is_file() and os.access(path, os.X_OK) else None
-
-
 def command_for(name: str) -> list[str] | None:
     """実装名から実行コマンドを求める。実行できない場合は None。tests/run_tests.sh の command_for と同じ。"""
-    if name == "csharp-dotnet":
-        return executable(CONVERTERS_DIR / "bin" / "dotnet" / "PunctuationConverter")
     if name == "python":
         path = CONVERTERS_DIR / "punctuation_converter.py"
         return [sys.executable, str(path)] if path.is_file() else None
-    if name == "rust":
-        return executable(CONVERTERS_DIR / "bin" / "punctuation_converter_rust")
     return None
 
 
-ALL_IMPLEMENTATIONS = ["csharp-dotnet", "python", "rust"]
+ALL_IMPLEMENTATIONS = ["python"]
 
 
 def random_text(generator: random.Random) -> str:
@@ -333,10 +323,10 @@ def main(arguments: list[str]) -> int:
     for name in names:
         command = command_for(name)
         if command is None:
-            print(f"SKIP  {name}（ビルドされていないか、実行環境がありません）")
+            print(f"SKIP  {name}（実行環境がありません）")
             skip_count += 1
             continue
-        # 実装ごとに同じ入力の列を使い、実装どうしの結果の違いも分かるようにする
+        # 乱数の種から入力の列を作り、RANDOM_SEED で同じ入力を再現できるようにする
         failures = check_implementation(name, command, random.Random(seed), settings)
         for failure in failures[:10]:
             print(f"  FAIL: {failure}")

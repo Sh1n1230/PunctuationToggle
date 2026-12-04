@@ -11,12 +11,12 @@ cd "$(dirname "$0")/../.."
 # macOS: URLSession・NSURLConnection・URLRequest・Network.framework（NWConnection・nw_connection_*）・CFNetwork・
 #        URL を渡すと通信しうる Data(contentsOf:)・String(contentsOf:)
 # Windows: System.Net・HttpClient・WebClient・WebRequest・WinHTTP・WinINet（InternetOpen など）
-# 共通: ソケット。変換コマンド: Python の urllib・http.client・socket、Rust の std::net
-pattern='URLSession|NSURLConnection|URLRequest|NWConnection|nw_connection|CFReadStreamCreateForHTTPRequest|CFSocket|contentsOf:|Socket|socket|HttpClient|WebClient|WebRequest|System\.Net|WinHttp|InternetOpen|urllib|http\.client|std::net'
+# 共通: ソケット。変換コマンド: Python の urllib・http.client・socket
+pattern='URLSession|NSURLConnection|URLRequest|NWConnection|nw_connection|CFReadStreamCreateForHTTPRequest|CFSocket|contentsOf:|Socket|socket|HttpClient|WebClient|WebRequest|System\.Net|WinHttp|InternetOpen|urllib|http\.client'
 
 targets=(macOS/PunctuationToggle Windows/PunctuationToggle Windows/PunctuationToggle.Core converters)
 
-if matches=$(git grep -nE "$pattern" -- "${targets[@]}" ':!*.md' ':!converters/tests/' ':!converters/benchmark/'); then
+if matches=$(git grep -nE "$pattern" -- "${targets[@]}" ':!*.md' ':!converters/tests/'); then
   echo "ネットワークを使う API が見つかりました。アプリと変換コマンドは通信しない約束です（SECURITY.md）:" >&2
   echo "$matches" >&2
   exit 1

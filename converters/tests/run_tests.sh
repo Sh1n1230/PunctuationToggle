@@ -1,22 +1,20 @@
 #!/usr/bin/env bash
-# 各言語の実装に同じ入力を与え、出力がバイト単位で期待どおりになるかを確認する。
+# 変換コマンドの実装に入力を与え、出力がバイト単位で期待どおりになるかを確認する。
 #
 # 使い方: tests/run_tests.sh [実装名...]
-#   実装名を省略するとすべての実装をテストする。ビルドされていない実装は SKIP になる。
+#   実装名を省略するとすべての実装（今は python だけ）をテストする。実行環境が無い実装は SKIP になる。
 #   REQUIRE_ALL=1 を指定すると、SKIP があった場合も失敗として扱う（CI 用）。
-#
-# 事前に `make all csharp-dotnet` でビルドしておくこと。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-ALL_IMPLEMENTATIONS=(csharp-dotnet python rust)
+ALL_IMPLEMENTATIONS=(python)
 CASES_DIR=tests/cases
-# 3つの実装が --help で書き出す使い方（不正な引数のときは標準エラー出力にも書く）
+# --help で書き出す使い方（不正な引数のときは標準エラー出力にも書く）
 USAGE_FILE=tests/usage.txt
 # --version で表示する版。アプリと同じ番号にする
 EXPECTED_VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' ../Windows/Directory.Build.props)
-# UTF-8 として正しくない入力のときに、3つの実装が標準エラー出力に書くメッセージ（行とバイトの位置を入れる）
+# UTF-8 として正しくない入力のときに、標準エラー出力に書くメッセージ（行とバイトの位置を入れる）
 invalid_utf8_message() {
   echo "入力を UTF-8 として読み込めませんでした（$1 行目、先頭から $2 バイト目）。"
 }
@@ -34,13 +32,10 @@ python_command() {
   fi
 }
 
-# 実装名から実行コマンドを求める。実行できない場合は失敗を返す。
-# Windows（Git Bash）でも、.exe を省いたパスで実行ファイルを確かめ、実行できる
+# 実装名から実行コマンドを求める。実行できない場合は失敗を返す
 command_for() {
   case "$1" in
-    csharp-dotnet) [[ -x bin/dotnet/PunctuationConverter ]] && echo "bin/dotnet/PunctuationConverter" ;;
     python) [[ -f punctuation_converter.py ]] && python_name=$(python_command) && echo "$python_name punctuation_converter.py" ;;
-    rust) [[ -x bin/punctuation_converter_rust ]] && echo "bin/punctuation_converter_rust" ;;
     *) return 1 ;;
   esac
 }
@@ -127,7 +122,7 @@ test_implementation() {
     done
   done
 
-  # 使い方の文章は3つの実装にそれぞれ書いてあるため、tests/usage.txt とバイト単位で比べて食い違いを防ぐ
+  # 使い方の文章は、tests/usage.txt とバイト単位で比べて、README などとの食い違いを防ぐ
   for option in "--help" "-h"; do
     # shellcheck disable=SC2086
     if ! $command $option < /dev/null > "$output" 2> "$errors"; then
@@ -215,7 +210,7 @@ test_implementation() {
   fi
 
   # 標準入出力が閉じている（シェルの >&- など）ときは、閉じた出力先には書けたものとして、閉じた入力は空として
-  # 扱い、トレースバックなどを出さない（Rust の標準ライブラリの動作に合わせる）。Windows では確かめない
+  # 扱い、トレースバックなどを出さない。Windows では確かめない
   if [[ $(uname -s) != MINGW* && $(uname -s) != MSYS* && $(uname -s) != CYGWIN* ]]; then
     local closed_case closed_status
     for closed_case in "convert:0" "closed_input:0" "help:0" "bad_argument:2"; do
@@ -278,7 +273,7 @@ for name in "${implementations[@]}"; do
       report_failure "python の単体テスト（tests/test_punctuation_converter.py）が失敗しました"
     fi
   else
-    echo "SKIP  ${name}（ビルドされていないか、実行環境がありません）"
+    echo "SKIP  ${name}（実行環境がありません）"
     skips=$((skips + 1))
   fi
 done

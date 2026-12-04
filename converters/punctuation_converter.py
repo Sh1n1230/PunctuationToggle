@@ -46,7 +46,7 @@ CHUNK_SIZE = 1 << 16
 
 
 class InvalidUtf8Error(Exception):
-    """入力が UTF-8 として正しくない。位置は3つの実装で同じ数え方にする。
+    """入力が UTF-8 として正しくない。位置の数え方は tests/run_tests.sh・tests/run_random_tests.py と同じにする。
 
     byte_position: 正しくないバイト列の最初のバイトが、入力の先頭から何バイト目か（1 から数える）
     line: そのバイトが何行目か（1 から数える）。行は LF（CRLF の LF を含む）で区切り、CR だけの改行は数えない
@@ -67,7 +67,7 @@ class InvalidUtf8Error(Exception):
 def convert(text: str, replacements: dict[str, str]) -> str:
     # str.translate より str.replace を2回呼ぶ方が速い。64 Ki 文字の読み込み1回分で、
     # 合成データ（「、。」の繰り返し）は replace 57 µs・translate 2,871 µs、実文章
-    # （benchmark/wikipedia_programming.txt の先頭）は 7.5 µs・1,249 µs（Python 3.13、Linux、timeit）。
+    # （以前ベンチマークに使っていた Wikipedia の記事の先頭）は 7.5 µs・1,249 µs（Python 3.13、Linux、timeit）。
     # translate は1文字ずつ表を引くが、replace は置き換える文字を高速に探して、まとめて複写する
     for source, target in replacements.items():
         text = text.replace(source, target)
@@ -75,11 +75,11 @@ def convert(text: str, replacements: dict[str, str]) -> str:
 
 
 def main(arguments: list[str]) -> int:
-    # ほかの実装と同じく、Ctrl+C ではトレースバックを表示せずに終了する。
+    # Ctrl+C ではトレースバックを表示せずに終了する（tests/test_sigint.py）。
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
     # シェルの `>&-` などで標準入出力が閉じていると、Python は sys.stdout などを None にする。
-    # Rust の標準ライブラリと同じく、閉じた出力先には書けたものとして扱い、閉じた入力は空として扱う。
+    # 閉じた出力先には書けたものとして扱い、閉じた入力は空として扱う（多くのコマンドと同じ）。
     # 閉じた番号から順に os.devnull を開き直すので、開いたファイルはその番号（0・1・2）になる。
     # 終了まで使うため with では閉じない
     if sys.stdin is None:
