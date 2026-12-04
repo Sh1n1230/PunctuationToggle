@@ -158,9 +158,17 @@ jobs:
           if ($process.MainWindowTitle) {
             throw "PunctuationToggle shows a window after starting: $($process.MainWindowTitle)"
           }
+          # Record "disabled in Startup apps" as Windows does (first byte 3 = disabled), so that
+          # uninstall.ps1 must remove it; a leftover value would keep a reinstalled app from starting at login (#348).
+          $startupApprovedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+          New-Item -Path $startupApprovedKey -Force | Out-Null
+          New-ItemProperty -Path $startupApprovedKey -Name 'PunctuationToggle' -PropertyType Binary -Value ([byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) -Force | Out-Null
           .\Windows\uninstall.ps1
           if (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\PunctuationToggle')) {
             throw 'Installed files remain after uninstallation.'
+          }
+          if ($null -ne (Get-ItemProperty -Path $startupApprovedKey -Name 'PunctuationToggle' -ErrorAction SilentlyContinue)) {
+            throw 'The StartupApproved\Run value remains after uninstallation.'
           }
 
   # CONTRIBUTING の「コーディング規約」に合っているかを確かめる。
