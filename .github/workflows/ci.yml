@@ -163,107 +163,6 @@ jobs:
             throw 'Installed files remain after uninstallation.'
           }
 
-  # 変換コマンドは macOS と Windows で使うことを想定しているため、3つの OS で確かめる。
-  # OS ごとに違う処理（Python の Windows での標準出力の扱い、Makefile のランタイム識別子、Native AOT のビルド）を含む
-  converters:
-    name: 変換コマンド（${{ matrix.os }}）
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20 # 2026-11 時点の実行時間は約1〜2分（Windows が最も長い）
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-26, windows-2025]
-    defaults:
-      run:
-        working-directory: converters
-        # Windows でも Git Bash で、ほかの OS と同じスクリプトを実行する
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: .NET SDK の導入
-        uses: ./.github/actions/setup-dotnet
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
-
-      - name: Rust のツールチェーンの導入
-        uses: ./.github/actions/setup-rust
-
-      # macOS は Xcode、Windows は Visual Studio の C++ ツールがランナーに入っている
-      - name: Native AOT のビルドに必要なパッケージ（Linux）
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
-
-      # Windows のランナーには make が無いため、Chocolatey で版を固定して入れる（Chocolatey はダウンロードしたファイルを
-      # パッケージに書かれた sha256 で確かめる）。MSYS2 の make は、起動する dotnet に環境変数が正しく渡らず NuGet が失敗した。
-      # python3 も無いので python を使う
-      - name: make の導入（Windows）
-        if: runner.os == 'Windows'
-        run: |
-          # Chocolatey のフィードは一時的に 503 を返すことがあるため、少し待って3回まで試す
-          for attempt in 1 2 3; do
-            choco install make --version 4.4.1 --no-progress -y && break
-            [[ $attempt -eq 3 ]] && exit 1
-            sleep 30
-          done
-          echo "PYTHON=python" >> "$GITHUB_ENV"
-
-      - name: ビルド
-        run: make all csharp-dotnet
-
-      - name: テスト
-        run: REQUIRE_ALL=1 make test
-
-      - name: Rust 実装の単体テスト
-        run: make rust-test
-
-      # 失敗した入力は tests/cases/ と同じ形で保存されるので、成果物として残す
-      - name: ランダムな入力でのテスト
-        run: REQUIRE_ALL=1 RANDOM_FAILURES_DIR="$RUNNER_TEMP/random-failures" make test-random
-
-      - name: ランダムな入力でのテストで失敗した入力の保存
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: random-failures-${{ matrix.os }}
-          path: ${{ runner.temp }}/random-failures
-          if-no-files-found: ignore
-          retention-days: 14
-
-  # converters/README.md の「必要なツール」に書いた最も古い版と、最新の安定版で、Python 実装が動くことを確かめる
-  converters-python:
-    name: 変換コマンド（Python ${{ matrix.python-version }}）
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10 # 2026-11 時点の実行時間は1分未満
-    strategy:
-      fail-fast: false
-      matrix:
-        # 最新の安定版は、新しい版が出たら上げる（ランナーと同じく、版を固定して変更を見えるようにする）
-        python-version: ["3.10", "3.15"]
-    defaults:
-      run:
-        shell: bash
-        working-directory: converters
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: テスト
-        run: REQUIRE_ALL=1 tests/run_tests.sh python
-
-      # Rust と C# はこのジョブではビルドしないため、実装名を指定する
-      - name: ランダムな入力でのテスト
-        run: REQUIRE_ALL=1 python tests/run_random_tests.py python
-
   # CONTRIBUTING の「コーディング規約」に合っているかを確かめる。
   # Swift は Xcode のツールチェーンに同梱の swift format を使うため、macOS アプリのジョブで確かめる
   lint:
@@ -302,9 +201,6 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/actionlint" actionlint
           echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
 
-      - name: Rust のツールチェーンの導入
-        uses: ./.github/actions/setup-rust
-
       # PSScriptAnalyzer は、GitHub のリリースのパッケージ（PowerShell Gallery と同じもの）を版と sha256 で固定して取得する
       # （Install-Module は取得したパッケージを sha256 で確かめられないため使わない）。
       # 版を変えるときは、GitHub のリリースのページに表示される sha256 も書き換える
@@ -326,7 +222,7 @@ jobs:
           $results | Format-Table -AutoSize
           if ($results) { throw "PSScriptAnalyzer の指摘が $($results.Count) 件あります。" }
 
-      # Rust・Python・シェルスクリプト・Markdown のリンク・通信する API・ワークフロー・設定ファイルのスキーマ・C# の検査。
+      # Python・シェルスクリプト・Markdown のリンク・通信する API・ワークフロー・設定ファイルのスキーマ・C# の検査。
       # 手元でも同じ検査を実行できるよう、.github/lint/lint.sh にまとめてある（CONTRIBUTING の「書式の確認」）
       - name: 書式と静的解析（.github/lint/lint.sh）
         run: REQUIRE_ALL=1 .github/lint/lint.sh

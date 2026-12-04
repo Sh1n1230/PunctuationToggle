@@ -23,25 +23,18 @@ PunctuationToggle/
 │   ├── Scripts/                    開発用のスクリプト（macOS 版のアイコンの PNG から .ico を作る generate_app_icon.ps1）
 │   ├── PunctuationToggle.sln
 │   └── install.ps1 / uninstall.ps1   （共通の手順は InstallCommon.ps1）
-├── converters/                     句読点の変換コマンド（3言語）とベンチマーク
-│   ├── tests/run_tests.sh          全実装に tests/cases/ の入力を与えて出力を比べるテスト（make test）
-│   ├── tests/run_random_tests.py   ランダムな入力でのテスト（make test-random）
-│   ├── tests/test_sigint.py        入力待ちの Ctrl+C のテスト（run_tests.sh が全実装で実行する）
-│   ├── tests/test_punctuation_converter.py  Python 実装の main の単体テスト
-│   └── tests/cases/                入力と期待する出力（改行コードを含めてそのまま扱う）
 ├── testdata/                       両 OS の Core のテストが読む共通のテストベクタ
 │                                   （trigger_key_vectors.json。両 OS に共通の判定を変えたら、まずここを直す）
 ├── docs/                           脅威モデルなどの文書
 ├── .github/
-│   ├── workflows/                  CI・リリース・ベンチマークの自動化
-│   ├── actions/                    ワークフローで共通の手順（.NET SDK・Rust の導入）の複合アクション
+│   ├── workflows/                  CI・リリースの自動化
+│   ├── actions/                    ワークフローで共通の手順（.NET SDK の導入）の複合アクション
 │   ├── lint/                       CI の「コーディング規約」ジョブのツールの版の固定と設定
 │   └── scripts/                    ワークフローから使うスクリプト
 ├── CLAUDE.md / AGENTS.md           AI のコーディングエージェント向けの指示（CLAUDE.md が正。AGENTS.md は参照だけ）
 ├── NOTICE.md                       MIT License で受け入れた変更の著作権表示
 ├── ruff.toml                       Python の ruff の設定
 ├── global.json                     .NET SDK の版
-├── rust-toolchain.toml             Rust の版
 └── nuget.config                    NuGet のパッケージソース（nuget.org だけ）
 ```
 
@@ -53,7 +46,7 @@ macOS 版のアプリアイコンの PNG（`macOS/PunctuationToggle/Assets.xcass
 
 ## ビルドとテスト
 
-利用者は [Releases](https://github.com/Sh1n1230/PunctuationToggle/releases) からダウンロードして使うため、README にはビルドの手順を書いていません。リポジトリを取得してビルドする手順は、ここにまとめています。macOS 版（`macOS/`）・Windows 版（`Windows/`）・変換コマンド（`converters/`）は互いに依存していないので、関係するものだけをビルドすれば足ります。
+利用者は [Releases](https://github.com/Sh1n1230/PunctuationToggle/releases) からダウンロードして使うため、README にはビルドの手順を書いていません。リポジトリを取得してビルドする手順は、ここにまとめています。macOS 版（`macOS/`）と Windows 版（`Windows/`）は互いに依存していないので、関係するものだけをビルドすれば足ります。
 
 ### macOS 版
 
@@ -93,17 +86,6 @@ powershell -ExecutionPolicy Bypass -File .\Windows\uninstall.ps1
 CI では、両 OS の Core の単体テストのカバレッジを集計し、Actions の実行結果のサマリーに表示しています（下限は設けていません）。手元では `swift test --enable-code-coverage`（macOS）や `dotnet test Windows/PunctuationToggle.sln --collect:"XPlat Code Coverage"`（Windows）で同じものを作れます。
 
 テストで使う NuGet パッケージの版は `Windows/Directory.Packages.props` にまとめ、テストのプロジェクトごとの `packages.lock.json`（`Windows/PunctuationToggle.Tests/`・`Windows/PunctuationToggle.WindowsTests/`）で固定しています。パッケージを追加・更新したときは `dotnet restore Windows/PunctuationToggle.sln` で lock ファイルを更新し、一緒にコミットしてください（CI では lock ファイルと食い違うと失敗します）。
-
-### 変換コマンド
-
-```sh
-cd converters
-make all csharp-dotnet
-make test
-make test-random
-```
-
-詳しくは [converters/README.md](converters/README.md) を参照してください。
 
 ### 手動での動作確認
 
@@ -159,7 +141,7 @@ make test-random
 
 今の運用を書き起こしたものです。
 
-- main には直接 push せず、ブランチを作って Pull Request を送ります。main のルールセット「protect main」で、Pull Request を経由すること（承認の数は 0）と、CI の次のジョブが成功していることを必須にしています: 「macOS アプリ」「Windows アプリ」「変換コマンド（ubuntu-24.04・macos-26・windows-2025）」「変換コマンド（Python 3.10・Python 3.15）」「コーディング規約」。CI のジョブの名前を変えたり、マトリックスの版を変えたりしたときは、ルールセットの必須のチェックも合わせて変えてください（変えないと、Pull Request がいつまでもマージできません）。リリースのワークフローのジョブ（変更したファイルによって動かないことがある）と Security Check は、必須にしていません。main の削除と force push も禁止しています。
+- main には直接 push せず、ブランチを作って Pull Request を送ります。main のルールセット「protect main」で、Pull Request を経由すること（承認の数は 0）と、CI の次のジョブが成功していることを必須にしています: 「macOS アプリ」「Windows アプリ」「コーディング規約」。CI のジョブの名前を変えたり、マトリックスの版を変えたりしたときは、ルールセットの必須のチェックも合わせて変えてください（変えないと、Pull Request がいつまでもマージできません）。リリースのワークフローのジョブ（変更したファイルによって動かないことがある）と Security Check は、必須にしていません。main の削除と force push も禁止しています。
 - ブランチ名は `<種類>/<内容を表す英語の短い名前>` にします（例: `fix/windows-trigger-key-save-failure`、`feat/windows-tray-icon-dpi`、`ci/lint`）。リリースは `release/vX.Y.Z` です。
 - 種類は [Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) のものを使います: `feat`（機能の追加）・`fix`（不具合の修正）・`docs`（文書）・`test`（テスト）・`refactor`（動作を変えない整理）・`perf`（性能）・`build`（ビルドの設定・依存）・`ci`（CI）・`chore`（そのほか）。
 - コミットメッセージと Pull Request のタイトルは、`<種類>: <日本語の説明>` にします（例: `fix: Windows 版で、切り替えキーを保存できなくても異常終了しないようにする`）。説明の句読点は「、。」で、文末の「。」は付けません。リリースの Pull Request は `vX.Y.Z をリリースする` です。
@@ -168,22 +150,20 @@ make test-random
 
 ## コーディング規約
 
-- 各言語の標準的な命名規則と書式に従います（Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/)、C#: [.NET のコーディング規則](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions)、Rust: `rustfmt`、Python: PEP 8）。インデントなどの基本設定は `.editorconfig` にあります。
+- 各言語の標準的な命名規則と書式に従います（Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/)、C#: [.NET のコーディング規則](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions)、Python: PEP 8）。インデントなどの基本設定は `.editorconfig` にあります。
 - 名前は省略せずに、役割が分かるものにします（`rl`・`br`・`cp` のような略語や、1文字の変数名は使いません。ループの添字も `index` などにします）。
 - 数値の意味が分からない定数（キーコードやレジストリのビットなど）は、名前を付けた定数にして、出典や意味をコメントに書きます。
 - コメントとユーザーに表示する文字列は日本語で書きます。コメントには「何をしているか」よりも「なぜそうしているか」を書きます。
-- ソースファイルには、ライセンスの告知を入れません（ルートの LICENSE で示します）。例外は、1つのファイルだけで持ち出して使える変換コマンドの3つの実装で、先頭に `SPDX-License-Identifier: MIT` と著作権表示を入れます。
+- ソースファイルには、ライセンスの告知を入れません（ルートの LICENSE で示します）。
 - 文書（README・CONTRIBUTING など）は、「です・ます」の易しい文体で書きます。「〜である」「〜して差し支えない」のような硬い言い回しや、難しい漢語は避けます。
-- 警告はエラーとして扱います。macOS 版はアプリ（`SWIFT_TREAT_WARNINGS_AS_ERRORS`・`GCC_TREAT_WARNINGS_AS_ERRORS`）と Core の `Package.swift`（`treatAllWarnings(as: .error)`）、Windows 版と変換コマンドの C# 実装は `TreatWarningsAsErrors` と .NET のコード分析（`AnalysisLevel=latest-recommended`）を有効にしています。警告が出ない状態を保ってください。
-- 変換コマンドは、すべての言語で同じ仕様（オプション、終了コード、入出力をバイト単位で保つこと）を守ります。仕様を変えるときはすべての実装と `tests/cases/` を同時に更新します。
-- 変換コマンドの Rust 実装は、外部のクレートを使わず、`#![forbid(unsafe_code)]` で `unsafe` を禁じています。`unsafe` が必要になった場合は、この属性を外す理由を Pull Request で説明してください。
+- 警告はエラーとして扱います。macOS 版はアプリ（`SWIFT_TREAT_WARNINGS_AS_ERRORS`・`GCC_TREAT_WARNINGS_AS_ERRORS`）と Core の `Package.swift`（`treatAllWarnings(as: .error)`）、Windows 版は `TreatWarningsAsErrors` と .NET のコード分析（`AnalysisLevel=latest-recommended`）を有効にしています。警告が出ない状態を保ってください。
 
 ### 書式の確認
 
 書式と静的解析は CI（「コーディング規約」ジョブと、macOS アプリのジョブ）で確かめています。Pull Request を送る前に、手元でも次のコマンドで確かめてください。ruff・mypy・ShellCheck・check-jsonschema は、CI と同じ版を `.github/lint/requirements.txt` から導入できます（`pip install --require-hashes --no-deps --only-binary :all: -r .github/lint/requirements.txt`）。actionlint は、`ci.yml` の「actionlint の導入」に書いた版を [GitHub のリリース](https://github.com/rhysd/actionlint/releases)から入れてください。
 
 ```sh
-# Rust・Python・シェルスクリプト・Markdown のリンク・通信する API・ワークフロー・設定ファイルのスキーマ・C# を、
+# Python・シェルスクリプト・Markdown のリンク・通信する API・ワークフロー・設定ファイルのスキーマ・C# を、
 # CI と同じ内容でまとめて確かめる（入っていないツールはスキップと表示する。中身は .github/lint/lint.sh）
 .github/lint/lint.sh
 
@@ -205,14 +185,14 @@ make test-random
    - 変更の種類の見出しは、Keep a Changelog と同じ「追加」「変更」「非推奨」「削除」「修正」「セキュリティ」の順に並べます（無い種類は書きません）。
    - ファイルの末尾の比較リンクで、`[Unreleased]` の比較元を新しいタグにし（`compare/vX.Y.Z...HEAD`）、新しいバージョンのリンク（`[X.Y.Z]: .../compare/v<前のバージョン>...vX.Y.Z`）を追加します。
 2. README の「動作を確認した OS 環境」を、リリースする版で確かめた結果に更新します（手順は「OS や IME を更新したときの確認」）。
-3. バージョン番号を更新します（macOS: `PunctuationToggle.xcodeproj` の `MARKETING_VERSION` と `CURRENT_PROJECT_VERSION`、Windows: `Windows/Directory.Build.props` の `Version`、変換コマンド: 3つの実装の `VERSION`（`--version` で表示する版））。
+3. バージョン番号を更新します（macOS: `PunctuationToggle.xcodeproj` の `MARKETING_VERSION` と `CURRENT_PROJECT_VERSION`、Windows: `Windows/Directory.Build.props` の `Version`）。
 4. 手順 1〜3 の変更を Pull Request（ブランチは `release/vX.Y.Z`）で main に入れてから、main で `v1.2.3` のようなタグを付けて push します。リリースのタグ（`v*`）は、ルールセットで削除と付け直しを禁じ（「protect release tags」）、作れるのをリポジトリの管理者だけにしています（「restrict release tag creation」）。付け間違えた場合は、タグを付け直さずに次の版を出してください（来歴証明が、同じ版の名前の違う中身に付かないようにするため）。タグと手順 3 のバージョン番号が一致しない場合、リリースのワークフローはビルドの前に失敗します。一致していれば、GitHub Actions が macOS 版と Windows 版をビルドし、来歴証明（artifact attestation）を付けて、zip・SBOM（`PunctuationToggle-*.cdx.json`）・`SHA256SUMS.txt` を添付した下書きのリリースを作ります。
 5. リリースの内容を確認して公開します。macOS 版・win-x64・win-arm64 のそれぞれの zip と SBOM、`SHA256SUMS.txt` がそろっているかを確かめてください。添付された zip は、README の「ダウンロードしたファイルの検証」の手順で検証できます。
 
-CI とリリースのランナーは、`windows-latest` のようなラベルではなく、イメージの版（`windows-2025`・`ubuntu-24.04`・`macos-26`）で指定しています。GitHub が `-latest` の指す先を変えても、リポジトリを変えないままビルド環境が変わらないようにするためです。新しいイメージに上げるときは、`.github/workflows/` のすべてのワークフロー（今は `ci.yml`・`release.yml`・`security.yml`・`benchmark.yml`。`git grep -n "runs-on:" .github/workflows` で確かめられます）の版をそろえて書き換え、Pull Request で CI とリリースのビルド（`release.yml` の Pull Request での実行）が通ることを確かめてからマージしてください。
+CI とリリースのランナーは、`windows-latest` のようなラベルではなく、イメージの版（`windows-2025`・`ubuntu-24.04`・`macos-26`）で指定しています。GitHub が `-latest` の指す先を変えても、リポジトリを変えないままビルド環境が変わらないようにするためです。新しいイメージに上げるときは、`.github/workflows/` のすべてのワークフロー（今は `ci.yml`・`release.yml`・`security.yml`。`git grep -n "runs-on:" .github/workflows` で確かめられます）の版をそろえて書き換え、Pull Request で CI とリリースのビルド（`release.yml` の Pull Request での実行）が通ることを確かめてからマージしてください。
 
 各ジョブの `timeout-minutes` は、ハングしたときに既定の 360 分までランナーを使い続けないよう、今の実行時間の数倍にしています。値の横のコメントに、決めた時点の実行時間を書いています。実行時間が上限の半分を超えるようになったら、上限とコメントを見直してください。
 
 テストやビルドのジョブは読み取り権限だけで動かし、リリースへの書き込み権限はビルド済みのファイルを添付する最後のジョブにだけ与えています。ワークフローを変更するときもこの分担を保ってください。
 
-配布用ファイルのビルドに影響するファイル（`.github/workflows/release.yml`、`global.json`、`nuget.config`、`LICENSE`、`Windows/Directory.Build.props`、`Windows/PunctuationToggle/`・`Windows/PunctuationToggle.Core/`・`macOS/PunctuationToggle/`・`macOS/PunctuationToggle.xcodeproj/` 以下、リリースのジョブで動くテスト（`Windows/PunctuationToggle.Tests/`・`Windows/PunctuationToggle.WindowsTests/`・`Windows/Directory.Packages.props`・`Windows/PunctuationToggle.sln`・`macOS/Tests/`・`macOS/Package.swift`・`testdata/`）、版を確かめる変換コマンドの3つのソース）を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでが実行され、できた zip を Actions の成果物からダウンロードして確かめられます。条件は `release.yml` の `pull_request.paths` にあります。
+配布用ファイルのビルドに影響するファイル（`.github/workflows/release.yml`、`global.json`、`nuget.config`、`LICENSE`、`Windows/Directory.Build.props`、`Windows/PunctuationToggle/`・`Windows/PunctuationToggle.Core/`・`macOS/PunctuationToggle/`・`macOS/PunctuationToggle.xcodeproj/` 以下、リリースのジョブで動くテスト（`Windows/PunctuationToggle.Tests/`・`Windows/PunctuationToggle.WindowsTests/`・`Windows/Directory.Packages.props`・`Windows/PunctuationToggle.sln`・`macOS/Tests/`・`macOS/Package.swift`・`testdata/`））を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでが実行され、できた zip を Actions の成果物からダウンロードして確かめられます。条件は `release.yml` の `pull_request.paths` にあります。

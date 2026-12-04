@@ -11,7 +11,7 @@ PunctuationToggle は、指定したキーを単独で押すことで、日本�
 
 本ツールは、入力された文字イベントを監視して別の文字へ差し替える方式を採っていません。OS の日本語入力システム（IME）自身が保持する句読点設定を直接更新します。そのため、日本語の変換処理中にある未確定文字列を確定させたり破棄したりすることなく、ターミナルやコードエディタを含むあらゆるアプリケーションで一貫して動作します。
 
-切り替えに用いるキーは任意に変更できます（初期設定は macOS が右 Command、Windows が右 Ctrl）。また、既存のテキストファイルに含まれる句読点を一括して変換するコマンドラインツール（[既存文書の一括変換コマンド](#既存文書の一括変換コマンド)）も用意しています。
+切り替えに用いるキーは任意に変更できます（初期設定は macOS が右 Command、Windows が右 Ctrl）。
 
 | 項目 | macOS | Windows |
 |---|---|---|
@@ -169,22 +169,6 @@ macOS のファンクションキー（F1〜F12）は、システム設定（「
 > Windows キーや Alt キーを割り当てた場合、単独押しで切り替えた際にスタートメニューやメニューバーが誤って開かないよう、未割り当ての仮想キーコード（0xE8）を送信して他キーとの同時押し状態を擬似的に成立させています。Windows＋E や Alt＋Tab などの組み合わせ操作は従来どおり利用できます。
 > macOS で fn（地球儀）キーを割り当てる場合は、システム設定の「キーボード」→「fnキーを押して」（または「地球儀キーを押して」）で設定されている動作（入力ソースの変更や絵文字パレットの表示など）が並行して発火するため、同設定をあらかじめ「何もしない」に変更してください。
 
-### 既存文書の一括変換コマンド
-
-テキストファイル内に含まれる句読点を一括して変換するコマンドラインツールを、C#・Python・Rust の3言語で提供しています（[`converters/`](converters/)）。正規の UTF-8 テキストに対しては全言語の実装で同一の変換結果（バイト列単位で一致）を出力します。詳細な使用方法やベンチマークに基づく言語選定の指針は [converters/README.md](converters/README.md) を参照してください。
-
-変換コマンドは Releases の配布物には含めていません。Python 実装はファイル1つで動作するため、[`converters/punctuation_converter.py`](converters/punctuation_converter.py) のページの「Download raw file」からそのファイルだけをダウンロードすれば、リポジトリを取得しなくても利用できます（Python 3.10 以降が必要です）。
-
-macOS および Linux 環境での実行例は以下のとおりです。Windows 環境での構文については [converters/README.md の「Windows での使い方」](converters/README.md#windows-での使い方) を参照してください。
-
-```sh
-# 「、。」を「，．」へ一括変換
-python3 punctuation_converter.py < 原稿.txt > 提出用.txt
-
-# 「，．」を「、。」へ逆変換
-python3 punctuation_converter.py --reverse < 提出用.txt > 原稿.txt
-```
-
 ## 動作の仕組み
 
 ### macOS
@@ -280,5 +264,3 @@ PunctuationToggle への機能提案、不具合の修正、およびドキュ�
 ## ライセンス
 
 本ソフトウェアは [MIT License](LICENSE) のもとで公開されています。外部の方から受け入れた変更の著作権表示は [NOTICE.md](NOTICE.md) にあります。
-
-また、ベンチマーク用の検証データ `converters/benchmark/wikipedia_programming.txt` はウィキペディア日本語版の記事から引用したものであり、[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) に準拠します（詳細は [出典表記](converters/benchmark/ATTRIBUTION.md) を参照してください）。
