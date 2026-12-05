@@ -15,10 +15,10 @@ PunctuationToggle は、すべてのキー入力を監視する権限を持つ�
 
 | 攻撃 | 対策 |
 |---|---|
-| 偽物の配布物（改ざんした zip、なりすましたサイトからの配布） | リリースの zip・SBOM・`SHA256SUMS.txt` に来歴証明を付け、README で確かめ方を案内する。ビルドとリリースの書き込みはジョブを分け、外部のコードが動くジョブには書き込み権限を渡さない（`release.yml`） |
+| 偽物の配布物（改ざんした zip、なりすましたサイトからの配布） | リリースの zip・SBOM・`SHA256SUMS.txt` に来歴証明を付け、docs/install.md で確かめ方を案内する。ビルドとリリースの書き込みはジョブを分け、外部のコードが動くジョブには書き込み権限を渡さない（`release.yml`） |
 | 依存の乗っ取り（GitHub Actions・NuGet・lint のツール） | アクションはコミットの SHA で、lint のツールは版と sha256 で、NuGet は `packages.lock.json` で固定し、NuGet のソースは nuget.org だけにする（`nuget.config`）。Dependabot の更新は公開から7日待つ |
 | DYLD の環境変数などによる、macOS 版へのコードの注入 | Hardened Runtime を有効にし（CI とリリースで確かめる）、ライブラリの検証を外す entitlement は付けない |
-| DLL の差し替え（DLL プランティング）による、Windows 版へのコードの注入 | P/Invoke の DLL は System32 からだけ読み込む（`DefaultDllImportSearchPaths`）。exe と同じフォルダーの DLL を読み込む apphost の性質があるため、README で専用のフォルダーに展開するよう案内する |
+| DLL の差し替え（DLL プランティング）による、Windows 版へのコードの注入 | P/Invoke の DLL は System32 からだけ読み込む（`DefaultDllImportSearchPaths`）。exe と同じフォルダーの DLL を読み込む apphost の性質があるため、README と docs/install.md で専用のフォルダーに展開するよう案内する |
 | 権限の低いプロセスが、キー入力を注入して勝手に切り替える | Windows 版は、整合性レベルが低いプロセスが注入した入力（`LLKHF_LOWER_IL_INJECTED`）を判定に使わない。macOS 版は、キー入力を送る（`CGEvent.post`）のにもアクセシビリティの許可が要り、権限の低いプロセスは送れないため、送られた入力も判定に使う（#160） |
 | アクセシビリティの許可（TCC）の悪用 | アドホック署名ではビルドし直すと許可が無効になるため、`install.sh` は古い許可をリセットしてから求め直す。許可は本アプリのバンドル ID とコード署名に結び付く |
 | インストール・アンインストールのスクリプトによる誤った削除 | 削除の前に、想定した場所の、このアプリのものであること、シンボリックリンクでないことを確かめる |
@@ -50,7 +50,7 @@ App Sandbox の代わりに、Hardened Runtime を有効にし、ネットワー
 ### 配布されたファイル
 
 - macOS: `codesign -dv --verbose=4 /Applications/PunctuationToggle.app` の `CodeDirectory` の行に `runtime`（Hardened Runtime）があること、`codesign -d --entitlements - /Applications/PunctuationToggle.app` に `com.apple.security.cs.allow-dyld-environment-variables` や `com.apple.security.cs.disable-library-validation` が無いことを確かめられます。
-- 両方: README の手順で来歴証明を確かめると、そのファイルが公開されたソースコードから GitHub Actions でビルドされたことが分かります。
+- 両方: [docs/install.md](install.md#ダウンロードしたファイルの検証) の手順で来歴証明を確かめると、そのファイルが公開されたソースコードから GitHub Actions でビルドされたことが分かります。
 
 ### 動いているアプリ
 
