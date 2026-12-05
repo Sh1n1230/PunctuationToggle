@@ -141,7 +141,7 @@ CI では、両 OS の Core の単体テストのカバレッジを集計し、A
 
 今の運用を書き起こしたものです。
 
-- main には直接 push せず、ブランチを作って Pull Request を送ります。main のルールセット「protect main」で、Pull Request を経由すること（承認の数は 0）と、CI の次のジョブが成功していることを必須にしています: 「macOS アプリ」「Windows アプリ」「コーディング規約」。CI のジョブの名前を変えたり、マトリックスの版を変えたりしたときは、ルールセットの必須のチェックも合わせて変えてください（変えないと、Pull Request がいつまでもマージできません）。リリースのワークフローのジョブ（変更したファイルによって動かないことがある）と Security Check は、必須にしていません。main の削除と force push も禁止しています。
+- main には直接 push せず、ブランチを作って Pull Request を送ります。main のルールセット「protect main」で、Pull Request を経由すること（承認の数は 0）と、CI の次のジョブが成功していること（「macOS アプリ」「Windows アプリ」「コーディング規約」）と、CodeQL の結果に high 以上のセキュリティの検出が無いこと（Require code scanning results）を必須にしています。CI のジョブの名前を変えたり、マトリックスの版を変えたりしたときは、ルールセットの必須のチェックも合わせて変えてください（変えないと、Pull Request がいつまでもマージできません）。リリースのワークフローのジョブ（変更したファイルによって動かないことがある）は、必須にしていません。コードの検査は CodeQL の default setup（actions・C#・Swift。PR と週に1回）、依存の脆弱性は Dependabot、秘密情報は secret scanning と push protection が受け持ち、それらの結果のトリアージに Aikido（GitHub App）を入れています。どれもリポジトリの設定で動くので、ワークフローはありません。main の削除と force push も禁止しています。
 - ブランチ名は `<種類>/<内容を表す英語の短い名前>` にします（例: `fix/windows-trigger-key-save-failure`、`feat/windows-tray-icon-dpi`、`ci/lint`）。リリースは `release/vX.Y.Z` です。
 - 種類は [Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) のものを使います: `feat`（機能の追加）・`fix`（不具合の修正）・`docs`（文書）・`test`（テスト）・`refactor`（動作を変えない整理）・`perf`（性能）・`build`（ビルドの設定・依存）・`ci`（CI）・`chore`（そのほか）。
 - コミットメッセージと Pull Request のタイトルは、`<種類>: <日本語の説明>` にします（例: `fix: Windows 版で、切り替えキーを保存できなくても異常終了しないようにする`）。説明の句読点は「、。」で、文末の「。」は付けません。リリースの Pull Request は `vX.Y.Z をリリースする` です。
@@ -189,7 +189,7 @@ CI では、両 OS の Core の単体テストのカバレッジを集計し、A
 4. 手順 1〜3 の変更を Pull Request（ブランチは `release/vX.Y.Z`）で main に入れてから、main で `v1.2.3` のようなタグを付けて push します。リリースのタグ（`v*`）は、ルールセットで削除と付け直しを禁じ（「protect release tags」）、作れるのをリポジトリの管理者だけにしています（「restrict release tag creation」）。付け間違えた場合は、タグを付け直さずに次の版を出してください（来歴証明が、同じ版の名前の違う中身に付かないようにするため）。タグと手順 3 のバージョン番号が一致しない場合、リリースのワークフローはビルドの前に失敗します。一致していれば、GitHub Actions が macOS 版と Windows 版をビルドし、来歴証明（artifact attestation）を付けて、zip・SBOM（`PunctuationToggle-*.cdx.json`）・`SHA256SUMS.txt` を添付した下書きのリリースを作ります。
 5. リリースの内容を確認して公開します。macOS 版・win-x64・win-arm64 のそれぞれの zip と SBOM、`SHA256SUMS.txt` がそろっているかを確かめてください。添付された zip は、README の「ダウンロードしたファイルの検証」の手順で検証できます。
 
-CI とリリースのランナーは、`windows-latest` のようなラベルではなく、イメージの版（`windows-2025`・`ubuntu-24.04`・`macos-26`）で指定しています。GitHub が `-latest` の指す先を変えても、リポジトリを変えないままビルド環境が変わらないようにするためです。新しいイメージに上げるときは、`.github/workflows/` のすべてのワークフロー（今は `ci.yml`・`release.yml`・`security.yml`。`git grep -n "runs-on:" .github/workflows` で確かめられます）の版をそろえて書き換え、Pull Request で CI とリリースのビルド（`release.yml` の Pull Request での実行）が通ることを確かめてからマージしてください。
+CI とリリースのランナーは、`windows-latest` のようなラベルではなく、イメージの版（`windows-2025`・`ubuntu-24.04`・`macos-26`）で指定しています。GitHub が `-latest` の指す先を変えても、リポジトリを変えないままビルド環境が変わらないようにするためです。新しいイメージに上げるときは、`.github/workflows/` のすべてのワークフロー（今は `ci.yml`・`release.yml`。`git grep -n "runs-on:" .github/workflows` で確かめられます）の版をそろえて書き換え、Pull Request で CI とリリースのビルド（`release.yml` の Pull Request での実行）が通ることを確かめてからマージしてください。
 
 各ジョブの `timeout-minutes` は、ハングしたときに既定の 360 分までランナーを使い続けないよう、今の実行時間の数倍にしています。値の横のコメントに、決めた時点の実行時間を書いています。実行時間が上限の半分を超えるようになったら、上限とコメントを見直してください。
 

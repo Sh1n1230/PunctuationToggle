@@ -1,7 +1,6 @@
 # PunctuationToggle
 
 [![CI](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/ci.yml/badge.svg)](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/ci.yml)
-[![Security Check](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/security.yml/badge.svg)](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/security.yml)
 
 [最新のリリース](https://github.com/Sh1n1230/PunctuationToggle/releases/latest) ・ ライセンス: [MIT](LICENSE)
 
