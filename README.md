@@ -6,10 +6,11 @@
 
 論文やレポートの「，．」と、ふだんの文章の「、。」を、好きなキー1つで切り替える常駐アプリです。macOS でも Windows でも、同じように使えます。
 
-| | macOS（メニューバー） | Windows（タスクトレイ） |
-|---|---|---|
-| 「、。」のとき | <img src="docs/images/macos-menubar-touten-kuten.png" width="126" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/windows-tray-touten-kuten.png" width="126" alt="タスクトレイに「、。」と表示されている"> |
-| 「，．」のとき | <img src="docs/images/macos-menubar-comma-period.png" width="126" alt="メニューバーに「，．」と表示されている"> | <img src="docs/images/windows-tray-comma-period.png" width="126" alt="タスクトレイに「，．」と表示されている"> |
+| 「、。」のとき | 「，．」のとき |
+|---|---|
+| <img src="docs/images/macos-menubar-touten-kuten.png" width="126" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/macos-menubar-comma-period.png" width="126" alt="メニューバーに「，．」と表示されている"> |
+
+画像は macOS のメニューバーです。Windows ではタスクトレイに同じように表示されます（[Windows の画像](docs/usage.md#windows-の表示とメニュー)）。
 
 ## :sparkles: 特長
 
@@ -52,9 +53,9 @@
 
 メニューからも、句読点の切り替え、切り替えキーの変更、「ログイン時に起動」のオン・オフができます。Windows は、タスクトレイのアイコンを左クリックしても切り替わります。
 
-| macOS | Windows |
-|---|---|
-| <img src="docs/images/macos-menu.png" width="295" alt="macOS のメニュー。「，．」モード、切り替えキーを変更…、ログイン時に起動、アクセシビリティ設定を開く、最新版を確認…、PunctuationToggle について、終了が並んでいる"> | <img src="docs/images/windows-menu.png" width="295" alt="Windows のメニュー。「，．」に切り替え、切り替えキーを変更…、ログイン時に起動、最新版を確認…、バージョン情報、終了が並んでいる"> |
+<img src="docs/images/macos-menu.png" width="295" alt="macOS のメニュー。「，．」モード、切り替えキーを変更…、ログイン時に起動、アクセシビリティ設定を開く、最新版を確認…、PunctuationToggle について、終了が並んでいる">
+
+Windows のメニューもほぼ同じ項目です（[Windows の画像](docs/usage.md#windows-の表示とメニュー)）。
 
 切り替えキーは、メニューの「切り替えキーを変更…」で、使いたいキーを押すと変わります。選べるキーと注意は [docs/usage.md](docs/usage.md#切り替えキーの変更) にあります。
 
@@ -74,7 +75,7 @@
 | 文書 | 内容 |
 |---|---|
 | [導入・更新・アンインストール](docs/install.md) | 置き場所、警告が出たとき、ダウンロードしたファイルの検証、更新、アンインストール |
-| [使い方](docs/usage.md) | 操作の一覧、切り替えキーの変更、OS の設定画面で句読点を変える方法 |
+| [使い方](docs/usage.md) | 操作の一覧、Windows の表示とメニュー、切り替えキーの変更、OS の設定画面で句読点を変える方法 |
 | [困ったとき](docs/troubleshooting.md) | 切り替えキーが効かないとき、アプリの制限、不具合の報告 |
 | [動作の仕組み](docs/how-it-works.md) | 書き換える設定、動作を確認した OS 環境 |
 | [脅威モデル](docs/THREAT_MODEL.md) | 守るもの、想定する攻撃と対策 |
