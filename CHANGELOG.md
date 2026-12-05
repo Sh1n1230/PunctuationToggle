@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+メニューに「最新版を確認…」を追加し、macOS 版では切り替えキーが使えない理由（セキュア入力・ほかの日本語入力）をメニューに表示するようにしました。切り替えキーの設定画面をキーボードで操作できるようにし、メニューバー・タスクトレイの句読点の大きさを、どの句読点でもそろうようにしました。ほかにも、macOS 版・Windows 版の多くの不具合を修正しています。リリースには SBOM を添付し、`SHA256SUMS.txt` と SBOM にも来歴証明を付けました。README は短くし、詳しい説明を docs/ に分けました。リポジトリから変換コマンド（`converters/`）を削除しました。
+
 ### 追加
 
 - macOS 版で、メニューを開いたときに、セキュア入力が有効なため切り替えキーが使えないことや、ほかの日本語入力（Google 日本語入力・ATOK など）では句読点が切り替わらないことを表示するようにしました。
@@ -155,7 +159,8 @@ Windows 対応、キー設定のカスタマイズ、既存文書の一括変換
 - 「ログイン時に起動」を設定できます。
 - 再ビルド後もアクセシビリティの許可が有効になるインストールスクリプト（`install.sh`）を用意しました。
 
-[Unreleased]: https://github.com/Sh1n1230/PunctuationToggle/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Sh1n1230/PunctuationToggle/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Sh1n1230/PunctuationToggle/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Sh1n1230/PunctuationToggle/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Sh1n1230/PunctuationToggle/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Sh1n1230/PunctuationToggle/compare/v1.1.0...v1.2.0

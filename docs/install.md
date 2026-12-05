@@ -43,7 +43,7 @@ zip は、PunctuationToggle だけを入れるフォルダー（例: `%LOCALAPPD
 
 [GitHub CLI](https://cli.github.com/)（`gh`）を使える場合は、次のコマンドで確かめられます。`Verification succeeded!` と出れば、本リポジトリのワークフローでビルドされ、書き換えられていないファイルです。
 
-`<バージョン>` には、`v` の付いたタグの名前が入ります（例: `PunctuationToggle-v1.3.0-macOS.zip`）。SBOM（`.cdx.json`）の添付と、`SHA256SUMS.txt` の来歴証明は、v1.3.0 より後のリリースからです。v1.3.0 までの版では、zip だけを確かめてください（SBOM と `SHA256SUMS.txt` のコマンドは失敗します）。
+`<バージョン>` には、`v` の付いたタグの名前が入ります（例: `PunctuationToggle-v1.4.0-macOS.zip`）。SBOM（`.cdx.json`）の添付と、`SHA256SUMS.txt` の来歴証明は、v1.4.0 からです。v1.3.0 までの版では、zip だけを確かめてください（SBOM と `SHA256SUMS.txt` のコマンドは失敗します）。
 
 ```sh
 gh attestation verify PunctuationToggle-<バージョン>-macOS.zip --repo Sh1n1230/PunctuationToggle
@@ -57,7 +57,7 @@ for file in PunctuationToggle-* SHA256SUMS.txt; do gh attestation verify "$file"
 
 ### チェックサムで確かめる
 
-GitHub CLI を使わない場合は、ファイルの SHA-256 の値が、リリースに添付した `SHA256SUMS.txt` と一致するかを確かめます。ただし、一致しても分かるのは「手元のファイルが、手元の `SHA256SUMS.txt` と合っている」ことだけです。v1.3.0 より後のリリースでは `SHA256SUMS.txt` にも来歴証明を付けているので、別の端末で `SHA256SUMS.txt` 自体を確かめることもできます。
+GitHub CLI を使わない場合は、ファイルの SHA-256 の値が、リリースに添付した `SHA256SUMS.txt` と一致するかを確かめます。ただし、一致しても分かるのは「手元のファイルが、手元の `SHA256SUMS.txt` と合っている」ことだけです。v1.4.0 からは `SHA256SUMS.txt` にも来歴証明を付けているので、別の端末で `SHA256SUMS.txt` 自体を確かめることもできます。
 
 ```sh
 # macOS（ダウンロードしたフォルダーで実行）
@@ -88,7 +88,7 @@ if ($entries.Count -ne 1) {
 
 ### SBOM（アプリに含まれるものの一覧）
 
-v1.3.0 より後のリリースには、アプリに含まれるものの一覧（SBOM。CycloneDX 形式の `PunctuationToggle-<バージョン>-win-x64.cdx.json` など）を添付しています。Windows 版は、exe に含まれる .NET ランタイムとライブラリの一覧です。.NET に脆弱性が見つかったときに、使っている版が影響を受けるかを調べられます。macOS 版にも同じ形式の SBOM（`PunctuationToggle-<バージョン>-macOS.cdx.json`）を添付しています（macOS 版は OS のフレームワークだけを使っているので、外部のライブラリは含みません）。SBOM にも来歴証明を付けています。
+v1.4.0 からのリリースには、アプリに含まれるものの一覧（SBOM。CycloneDX 形式の `PunctuationToggle-<バージョン>-win-x64.cdx.json` など）を添付しています。Windows 版は、exe に含まれる .NET ランタイムとライブラリの一覧です。.NET に脆弱性が見つかったときに、使っている版が影響を受けるかを調べられます。macOS 版にも同じ形式の SBOM（`PunctuationToggle-<バージョン>-macOS.cdx.json`）を添付しています（macOS 版は OS のフレームワークだけを使っているので、外部のライブラリは含みません）。SBOM にも来歴証明を付けています。
 
 ## 新しい版の確認
 
