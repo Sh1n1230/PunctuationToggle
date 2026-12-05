@@ -89,8 +89,9 @@ struct TriggerKeyTests {
 @Suite("選べるキーの名前")
 struct TriggerKeyNameTests {
     /// 修飾キー・英数・かなの、キーコードと表示名と修飾キーかどうか。
-    /// 名前は README の「切り替えキーの変更」の表と、設定画面の案内（TriggerKeyRecorderWindowController の instructionText）
-    /// に書いたキーと揃える。キーを増やしたり名前を変えたりしたら、README と案内も直す
+    /// 名前は docs/usage.md の「切り替えキーの変更」の表と、
+    /// 設定画面の案内（TriggerKeyRecorderWindowController の instructionText）に書いたキーと揃える。
+    /// キーを増やしたり名前を変えたりしたら、docs/usage.md と案内も直す
     private static let expectedKeys: [(keyCode: UInt16, displayName: String, isModifier: Bool)] = [
         (KeyCode.leftCommand, "左Command", true),
         (KeyCode.rightCommand, "右Command", true),

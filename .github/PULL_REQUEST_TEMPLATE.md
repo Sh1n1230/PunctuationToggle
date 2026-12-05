@@ -8,7 +8,7 @@
 - [ ] 単体テスト・ビルドが通る（手順は [CONTRIBUTING.md](https://github.com/Sh1n1230/PunctuationToggle/blob/main/CONTRIBUTING.md)）
 - [ ] アプリの動作を変えた場合、[手動での動作確認](https://github.com/Sh1n1230/PunctuationToggle/blob/main/CONTRIBUTING.md#手動での動作確認)を行った（行えなかった項目と OS は下に書く）
 - [ ] 利用者に影響する変更は `CHANGELOG.md` の `[Unreleased]` に追記した
-- [ ] 必要に応じて README を更新した
+- [ ] 必要に応じて README と docs/ の文書を更新した
 
 ## 確かめていないこと
 

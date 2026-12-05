@@ -87,7 +87,7 @@ jobs:
             echo
             echo "ソースコード: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME （MIT License）"
             echo
-            echo "起動する前に、ダウンロードしたファイルを確かめてください: https://github.com/$GITHUB_REPOSITORY#ダウンロードしたファイルの検証"
+            echo "起動する前に、ダウンロードしたファイルを確かめてください: https://github.com/$GITHUB_REPOSITORY/blob/main/docs/install.md#ダウンロードしたファイルの検証"
             echo
             echo '```sh'
             echo "gh attestation verify <ファイル> --repo $GITHUB_REPOSITORY"
@@ -256,7 +256,7 @@ jobs:
         working-directory: macOS
         run: swift test
 
-      # 開発者IDの署名と公証はしていない（README の「インストール」を参照）
+      # 開発者IDの署名と公証はしていない（docs/install.md と SECURITY.md の「配布するファイルの署名」を参照）
       - name: ビルド
         working-directory: macOS
         run: >
