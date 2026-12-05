@@ -92,7 +92,7 @@ v1.3.0 より後のリリースには、アプリに含まれるものの一覧�
 
 ## 新しい版の確認
 
-本アプリは、更新を確かめるための通信を一切しません。キー入力を受け取り続けるアプリが裏で外と通信しないようにして、安全だと言える理由を単純に保つためです。
+本アプリは、更新を確かめるための通信をしません。キー入力を受け取り続けるアプリが裏で外と通信しないようにして、安全だと言える理由を単純に保つためです。
 
 新しい版があるかは、メニューの「最新版を確認…」で確かめてください。ブラウザーで[最新のリリースのページ](https://github.com/Sh1n1230/PunctuationToggle/releases/latest)が開きます。「PunctuationToggle について」（Windows は「バージョン情報」）に出る版と比べ、新しい版があれば、ダウンロードして置き換えてください。
 
@@ -102,17 +102,21 @@ v1.3.0 より後のリリースには、アプリに含まれるものの一覧�
 
 メニューの「ログイン時に起動」をオフにしてからアプリを終了し、次の手順でファイルを消します。どちらの OS でも、日本語入力の句読点は、最後に切り替えたままになります（戻し方は[使い方](usage.md#os-の設定画面で句読点を変える)にあります）。
 
-- **macOS:** `PunctuationToggle.app` をゴミ箱に入れます。アクセシビリティの許可と、本アプリの設定も消したいときは、ターミナルで次を実行してください。
+### macOS
 
-  ```sh
-  tccutil reset Accessibility io.github.sh1n1230.PunctuationToggle
-  defaults delete io.github.sh1n1230.PunctuationToggle
-  ```
+`PunctuationToggle.app` をゴミ箱に入れます。アクセシビリティの許可と、本アプリの設定も消したいときは、ターミナルで次を実行してください。
 
-- **Windows:** 展開したフォルダーを消します。「ログイン時に起動」の登録と、本アプリの設定も消したいときは、PowerShell で次を実行してください。
+```sh
+tccutil reset Accessibility io.github.sh1n1230.PunctuationToggle
+defaults delete io.github.sh1n1230.PunctuationToggle
+```
 
-  ```powershell
-  Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'PunctuationToggle' -ErrorAction SilentlyContinue
-  Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name 'PunctuationToggle' -ErrorAction SilentlyContinue
-  Remove-Item -Path 'HKCU:\Software\PunctuationToggle' -Recurse -ErrorAction SilentlyContinue
-  ```
+### Windows
+
+展開したフォルダーを消します。「ログイン時に起動」の登録と、本アプリの設定も消したいときは、PowerShell で次を実行してください。
+
+```powershell
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'PunctuationToggle' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name 'PunctuationToggle' -ErrorAction SilentlyContinue
+Remove-Item -Path 'HKCU:\Software\PunctuationToggle' -Recurse -ErrorAction SilentlyContinue
+```
