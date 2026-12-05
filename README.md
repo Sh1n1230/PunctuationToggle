@@ -1,4 +1,4 @@
-# PunctuationToggle
+# :arrows_counterclockwise: PunctuationToggle
 
 [![CI](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/ci.yml/badge.svg)](https://github.com/Sh1n1230/PunctuationToggle/actions/workflows/ci.yml)
 
@@ -11,11 +11,11 @@
 | 「、。」のとき | <img src="docs/images/macos-menubar-touten-kuten.png" width="63" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/windows-tray-touten-kuten.png" width="118" alt="タスクトレイに「、。」と表示されている"> |
 | 「，．」のとき | <img src="docs/images/macos-menubar-comma-period.png" width="63" alt="メニューバーに「，．」と表示されている"> | <img src="docs/images/windows-tray-comma-period.png" width="118" alt="タスクトレイに「，．」と表示されている"> |
 
-## 特長
+## :sparkles: 特長
 
-- 右 Command（Windows は右 Ctrl）を単独で押して離すだけで切り替わります。キーは変えられます。Command＋C などのショートカットは、今までどおり使えます。
-- 入力した文字を後から置き換えるのではなく、日本語入力の句読点の設定そのものを変えます。そのため、ターミナルやコードエディターを含め、どのアプリでも同じように使えます。
-- アプリは、更新の確認を含め、自動で外部と通信しません（確かめ方は[脅威モデル](docs/THREAT_MODEL.md)にあります）。
+- :key: 右 Command（Windows は右 Ctrl）を単独で押して離すだけで切り替わります。キーは変えられます。Command＋C などのショートカットは、今までどおり使えます。
+- :pencil2: 入力した文字を後から置き換えるのではなく、日本語入力の句読点の設定そのものを変えます。そのため、ターミナルやコードエディターを含め、どのアプリでも同じように使えます。
+- :lock: アプリは、更新の確認を含め、自動で外部と通信しません（確かめ方は[脅威モデル](docs/THREAT_MODEL.md)にあります）。
 
 句読点は OS の設定画面でも変えられますが、変えるたびにいくつもの画面を開く必要があります（[場所](docs/usage.md#os-の設定画面で句読点を変える)）。Karabiner-Elements の設定を書いたり、OS ごとに別の切り替えツールを入れたりする方法もあります。本アプリは、その手間なしに、どちらの OS でも同じキー操作で切り替えられます。
 
@@ -25,7 +25,7 @@
 | 対象の日本語入力 | macOS の日本語入力 | Microsoft IME |
 | 初めの切り替えキー | 右 Command | 右 Ctrl |
 
-## インストール
+## :inbox_tray: インストール
 
 [Releases](https://github.com/Sh1n1230/PunctuationToggle/releases) からダウンロードして使います。リポジトリを取得（clone）したり、ビルドしたりする必要はありません。
 
@@ -46,7 +46,7 @@
 
 更新とアンインストールの方法は [docs/install.md](docs/install.md) にあります。
 
-## 使い方
+## :rocket: 使い方
 
 切り替えキーを単独で押して離すと、「、。」と「，．」が切り替わります。今の句読点は、メニューバー・タスクトレイに表示されます。
 
@@ -58,7 +58,7 @@
 
 切り替えキーは、メニューの「切り替えキーを変更…」で、使いたいキーを押すと変わります。選べるキーと注意は [docs/usage.md](docs/usage.md#切り替えキーの変更) にあります。
 
-## 困ったとき
+## :wrench: 困ったとき
 
 | 起きていること | 確かめること |
 |---|---|
@@ -69,7 +69,7 @@
 
 解決しないときは、[Discussions の Q&A](https://github.com/Sh1n1230/PunctuationToggle/discussions/categories/q-a) で聞くか、[Issue](https://github.com/Sh1n1230/PunctuationToggle/issues) で知らせてください（[報告に書くこと](docs/troubleshooting.md#不具合の報告)）。脆弱性は Issue に書かず、[SECURITY.md](SECURITY.md) の手順で報告してください。
 
-## ドキュメント
+## :books: ドキュメント
 
 | 文書 | 内容 |
 |---|---|
@@ -80,10 +80,10 @@
 | [脅威モデル](docs/THREAT_MODEL.md) | 守るもの、想定する攻撃と対策 |
 | [変更履歴](CHANGELOG.md) | 版ごとの変更 |
 
-## 開発と貢献
+## :computer: 開発と貢献
 
 [@Sh1n1230](https://github.com/Sh1n1230) が管理しています。機能の提案や不具合の修正、文書の改善を歓迎します。ソースからのビルド、テスト、コーディング規約は [CONTRIBUTING.md](CONTRIBUTING.md) にあります。参加するときは[行動規範](CODE_OF_CONDUCT.md)を守ってください。
 
-## ライセンス
+## :scroll: ライセンス
 
 [MIT License](LICENSE)。外部の方から受け入れた変更の著作権表示は [NOTICE.md](NOTICE.md) にあります。
