@@ -40,7 +40,7 @@
 
 報告のときは、次のことを書いてください。
 
-- OS とその版（例: macOS 26.7.2、Windows 11 26H2 ビルド 26300）
+- OS とその版（例: macOS Golden Gate 27.2.1、Windows 11 version 26H2）
 - 日本語入力の種類と版（例: macOS の日本語入力、新しい Microsoft IME）
 - PunctuationToggle の版（「PunctuationToggle について」か「バージョン情報」で分かります）
 - 起きたこと、起こし方、そのときのメニューの表示
