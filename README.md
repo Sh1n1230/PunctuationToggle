@@ -8,8 +8,8 @@
 
 | | macOS（メニューバー） | Windows（タスクトレイ） |
 |---|---|---|
-| 「、。」のとき | <img src="docs/images/macos-menubar-touten-kuten.png" width="63" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/windows-tray-touten-kuten.png" width="118" alt="タスクトレイに「、。」と表示されている"> |
-| 「，．」のとき | <img src="docs/images/macos-menubar-comma-period.png" width="63" alt="メニューバーに「，．」と表示されている"> | <img src="docs/images/windows-tray-comma-period.png" width="118" alt="タスクトレイに「，．」と表示されている"> |
+| 「、。」のとき | <img src="docs/images/macos-menubar-touten-kuten.png" width="126" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/windows-tray-touten-kuten.png" width="126" alt="タスクトレイに「、。」と表示されている"> |
+| 「，．」のとき | <img src="docs/images/macos-menubar-comma-period.png" width="126" alt="メニューバーに「，．」と表示されている"> | <img src="docs/images/windows-tray-comma-period.png" width="126" alt="タスクトレイに「，．」と表示されている"> |
 
 ## :sparkles: 特長
 
@@ -54,7 +54,7 @@
 
 | macOS | Windows |
 |---|---|
-| <img src="docs/images/macos-menu.png" width="295" alt="macOS のメニュー。「，．」モード、切り替えキーを変更…、ログイン時に起動、アクセシビリティ設定を開く、最新版を確認…、PunctuationToggle について、終了が並んでいる"> | <img src="docs/images/windows-menu.png" width="235" alt="Windows のメニュー。「，．」に切り替え、切り替えキーを変更…、ログイン時に起動、最新版を確認…、バージョン情報、終了が並んでいる"> |
+| <img src="docs/images/macos-menu.png" width="295" alt="macOS のメニュー。「，．」モード、切り替えキーを変更…、ログイン時に起動、アクセシビリティ設定を開く、最新版を確認…、PunctuationToggle について、終了が並んでいる"> | <img src="docs/images/windows-menu.png" width="295" alt="Windows のメニュー。「，．」に切り替え、切り替えキーを変更…、ログイン時に起動、最新版を確認…、バージョン情報、終了が並んでいる"> |
 
 切り替えキーは、メニューの「切り替えキーを変更…」で、使いたいキーを押すと変わります。選べるキーと注意は [docs/usage.md](docs/usage.md#切り替えキーの変更) にあります。
 
