@@ -8,7 +8,7 @@
 
 | 「、。」のとき | 「，．」のとき |
 |---|---|
-| <img src="docs/images/macos-menubar-touten-kuten.png" width="126" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/macos-menubar-comma-period.png" width="126" alt="メニューバーに「，．」と表示されている"> |
+| <img src="docs/images/macos-menubar-touten-kuten.png" width="56" alt="メニューバーに「、。」と表示されている"> | <img src="docs/images/macos-menubar-comma-period.png" width="56" alt="メニューバーに「，．」と表示されている"> |
 
 画像は macOS のメニューバーです。Windows ではタスクトレイに同じように表示されます（[Windows の画像](docs/usage.md#windows-の表示とメニュー)）。
 
