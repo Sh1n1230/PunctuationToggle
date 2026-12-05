@@ -22,7 +22,7 @@ README には macOS の画像を載せています。Windows では、タスク�
 
 | 「、。」のとき | 「，．」のとき |
 |---|---|
-| <img src="images/windows-tray-touten-kuten.png" width="156" alt="タスクトレイに「、。」と表示されている"> | <img src="images/windows-tray-comma-period.png" width="156" alt="タスクトレイに「，．」と表示されている"> |
+| <img src="images/windows-tray-touten-kuten.png" width="68" alt="タスクトレイに「、。」と表示されている"> | <img src="images/windows-tray-comma-period.png" width="68" alt="タスクトレイに「，．」と表示されている"> |
 
 タスクトレイのアイコンを右クリックすると、メニューが開きます。macOS 版と違い、「アクセシビリティ設定を開く」はありません。
 
