@@ -51,6 +51,9 @@ internal sealed class TrayApplication : ApplicationContext
 
     // 句読点の切り替え（書き込み）に失敗し続けているか。失敗の知らせを、続いている間は1回だけにする
     private bool isToggleFailing;
+
+    // キーボードのフックを登録し直せないままか。失敗の知らせを、続いている間は1回だけにする
+    private bool isKeyboardHookMissing;
     // UI スレッドで設定し、フックの専用のスレッドで読む
     private volatile TriggerKeyRecorderForm? triggerKeyRecorder;
     private Icon? currentIcon;
@@ -67,7 +70,10 @@ internal sealed class TrayApplication : ApplicationContext
         uiContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
         // 登録できなかった場合はここで例外になる（トレイアイコンを表示する前に確かめる）
-        keyboardHook = new KeyboardHook(HandleInput, HandleInputFailed);
+        keyboardHook = new KeyboardHook(
+            HandleInput,
+            HandleInputFailed,
+            reinstalled: errorCode => PostUnlessDisposed(() => NotifyIfKeyboardHookReinstallFailed(errorCode)));
 
         notifyIcon.ContextMenuStrip = CreateMenu();
         notifyIcon.MouseClick += (_, eventArgs) =>
@@ -396,6 +402,25 @@ internal sealed class TrayApplication : ApplicationContext
         {
             ReinstallKeyboardHook();
         }
+    }
+
+    /// <summary>
+    /// キーボードのフックを登録し直せなかった場合に、通知で知らせる。失敗が続いている間は1回だけにする。
+    /// 知らせないと、切り替えキーが効かないのに、タスクトレイの表示は正常のままになる。
+    /// </summary>
+    /// <param name="errorCode">登録し直せた場合は null、できなかった場合は Win32 のエラーコード。</param>
+    private void NotifyIfKeyboardHookReinstallFailed(int? errorCode)
+    {
+        if (errorCode is { } code && !isKeyboardHookMissing)
+        {
+            notifyIcon.ShowBalloonTip(
+                BalloonTipTimeoutMilliseconds,
+                "PunctuationToggle",
+                "キーボードを監視できないため、切り替えキーを使えません。アプリを起動し直してください" +
+                $"（タスクトレイのアイコンのクリックやメニューからは切り替えられます）。（{new Win32Exception(code).Message}）",
+                ToolTipIcon.Warning);
+        }
+        isKeyboardHookMissing = errorCode is not null;
     }
 
     /// <summary>マウスのフックを登録できなかった場合に、起動時に1回だけ知らせる。</summary>

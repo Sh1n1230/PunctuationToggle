@@ -159,6 +159,7 @@ internal sealed partial class KeyboardHook : IDisposable
 
     private readonly Func<KeyboardInput, HookAction> inputHandler;
     private readonly Action<Exception> handlerFailed;
+    private readonly Action<int?> reinstalled;
 
     // 関数ポインターだけを渡したデリゲートが GC に回収されないよう、フィールドで保持する
     private readonly HookProc keyboardProc;
@@ -179,11 +180,17 @@ internal sealed partial class KeyboardHook : IDisposable
     /// <param name="handlerFailed">
     /// <paramref name="inputHandler"/> が例外を投げたときに、フックの専用のスレッドで呼ばれる（その入力はほかのアプリに渡す）。
     /// </param>
+    /// <param name="reinstalled">
+    /// <see cref="Reinstall"/> で登録し直した後に、フックの専用のスレッドで呼ばれる。
+    /// キーボードのフックを登録し直せた場合は null、できなかった場合は Win32 のエラーコードを受け取る。
+    /// </param>
     /// <exception cref="Win32Exception">キーボードのフックを登録できなかった場合。</exception>
-    public KeyboardHook(Func<KeyboardInput, HookAction> inputHandler, Action<Exception> handlerFailed)
+    public KeyboardHook(
+        Func<KeyboardInput, HookAction> inputHandler, Action<Exception> handlerFailed, Action<int?> reinstalled)
     {
         this.inputHandler = inputHandler;
         this.handlerFailed = handlerFailed;
+        this.reinstalled = reinstalled;
         keyboardProc = KeyboardProc;
         mouseProc = MouseProc;
 
@@ -213,6 +220,7 @@ internal sealed partial class KeyboardHook : IDisposable
     /// <summary>
     /// フックを外して登録し直す。処理が LowLevelHooksTimeout を超えて Windows にフックを外された場合
     /// （外されたことはアプリに知らされない）に、切り替えキーを使えるように戻す。
+    /// 結果は、コンストラクターに渡した reinstalled で知らせる。
     /// </summary>
     public void Reinstall() =>
         PostThreadMessage(hookThreadId, ReinstallMessage, IntPtr.Zero, IntPtr.Zero);
@@ -248,6 +256,8 @@ internal sealed partial class KeyboardHook : IDisposable
                 Install(module);
                 // 登録し直すのは、離した入力を取りこぼしたおそれがあるとき（ロックの解除・スリープからの復帰など）
                 inputConverter.Reset();
+                // 登録できなかった場合も、メッセージループは続ける（次の Reinstall でもう一度登録を試す）
+                reinstalled(keyboardHook == IntPtr.Zero ? keyboardHookError : null);
             }
         }
         Uninstall();
