@@ -127,8 +127,12 @@ internal sealed class TrayApplication : ApplicationContext
         base.Dispose(disposing);
     }
 
-    /// <summary>もう一度起動されたときに、すでに起動していることと、操作する場所を知らせる。</summary>
-    public void ShowAlreadyRunningNotice() =>
+    /// <summary>
+    /// もう一度起動されたときに、すでに起動していることと、操作する場所を知らせる。どのスレッドから呼んでもよい。
+    /// </summary>
+    public void RequestAlreadyRunningNotice() => PostUnlessDisposed(ShowAlreadyRunningNotice);
+
+    private void ShowAlreadyRunningNotice() =>
         notifyIcon.ShowBalloonTip(
             BalloonTipTimeoutMilliseconds,
             "PunctuationToggle",
@@ -153,7 +157,7 @@ internal sealed class TrayApplication : ApplicationContext
         if (decision.ShouldToggle)
         {
             // フックの処理が遅いと Windows にフックを外されるので、切り替えは UI スレッドで行う
-            uiContext.Post(_ => TogglePunctuationStyle(bounceFocus: true), null);
+            PostUnlessDisposed(() => TogglePunctuationStyle(bounceFocus: true));
         }
         return decision switch
         {
@@ -166,9 +170,10 @@ internal sealed class TrayApplication : ApplicationContext
     /// <summary>
     /// 入力の処理で想定外の例外が起きたとき（フックの専用のスレッドで呼ばれる）。入力はすでにほかのアプリに渡している。
     /// 判定の途中の状態が分からないまま監視を続けないよう、UI スレッドで投げ直し、想定外の例外として扱う（Program を参照）。
+    /// 終了の途中で投げ直せなかった場合は、そのまま終了する。
     /// </summary>
     private void HandleInputFailed(Exception exception) =>
-        uiContext.Post(_ => throw new InvalidOperationException("キー入力の処理中にエラーが起きました。", exception), null);
+        PostUnlessDisposed(() => throw new InvalidOperationException("キー入力の処理中にエラーが起きました。", exception));
 
     private TriggerKey CurrentTriggerKey
     {
@@ -358,20 +363,34 @@ internal sealed class TrayApplication : ApplicationContext
         stoppedWatcher.Dispose();
     }
 
-    /// <summary>ほかのスレッドから、UI スレッドで処理を行う。Dispose を始めた後は何もしない。</summary>
+    /// <summary>
+    /// ほかのスレッドから、UI スレッドで処理を行う。Dispose を始めた後と、UI スレッドのメッセージループが終わった後は何もしない。
+    /// </summary>
+    /// <remarks>
+    /// 終了するときは、Application.Run が戻って（メッセージループが終わって）から Dispose でフックや監視を止めるまでの間にも、
+    /// 入力や通知が届く。その間の Post は、送り先のウィンドウが破棄されているため InvalidOperationException を投げる。
+    /// 終了するところなので処理は行わなくてよく、フックのスレッドなどで例外にして異常終了させないよう、ここで捨てる。
+    /// </remarks>
     private void PostUnlessDisposed(Action action)
     {
         if (isDisposed)
         {
             return;
         }
-        uiContext.Post(_ =>
+        try
         {
-            if (!isDisposed)
+            uiContext.Post(_ =>
             {
-                action();
-            }
-        }, null);
+                if (!isDisposed)
+                {
+                    action();
+                }
+            }, null);
+        }
+        catch (InvalidOperationException)
+        {
+            // 上の remarks のとおり、終了の途中なので何もしない
+        }
     }
 
     /// <summary>
