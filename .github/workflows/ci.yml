@@ -163,6 +163,27 @@ jobs:
           $startupApprovedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
           New-Item -Path $startupApprovedKey -Force | Out-Null
           New-ItemProperty -Path $startupApprovedKey -Name 'PunctuationToggle' -PropertyType Binary -Value ([byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) -Force | Out-Null
+          # A junction inside the installed folder must stop uninstall.ps1 without deleting anything,
+          # because Remove-Item -Recurse in Windows PowerShell 5.1 follows it and deletes the target's contents (#372).
+          $junctionTarget = Join-Path $env:RUNNER_TEMP 'junction-target'
+          New-Item -ItemType Directory -Path $junctionTarget -Force | Out-Null
+          $keptFile = Join-Path $junctionTarget 'keep.txt'
+          Set-Content -LiteralPath $keptFile -Value 'keep'
+          $junction = Join-Path $env:LOCALAPPDATA 'Programs\PunctuationToggle\link'
+          New-Item -ItemType Junction -Path $junction -Target $junctionTarget | Out-Null
+          $stopped = $false
+          try { .\Windows\uninstall.ps1 } catch { $stopped = $true; Write-Host "Stopped as expected: $($_.Exception.Message)" }
+          if (-not $stopped) {
+            throw 'uninstall.ps1 did not stop although the installed folder contains a junction.'
+          }
+          if (-not (Test-Path -LiteralPath $keptFile)) {
+            throw 'uninstall.ps1 deleted the contents of the junction target.'
+          }
+          if (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\PunctuationToggle\PunctuationToggle.exe'))) {
+            throw 'uninstall.ps1 deleted installed files although it stopped because of a junction.'
+          }
+          # Remove only the junction (not the target), then uninstall normally.
+          [IO.Directory]::Delete($junction)
           .\Windows\uninstall.ps1
           if (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\PunctuationToggle')) {
             throw 'Installed files remain after uninstallation.'
