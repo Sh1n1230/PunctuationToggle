@@ -18,6 +18,21 @@ function Test-ReparsePoint([string] $Path) {
     return [bool]($item.Attributes -band [IO.FileAttributes]::ReparsePoint)
 }
 
+# フォルダーの中にあるシンボリックリンク・ジャンクションを探し、最初に見つけたもののパスを返す（無ければ $null）。
+# リンクの先はたどらない（たどると、リンク先の別の場所を調べることになり、循環していると終わらない）
+function Find-ReparsePoint([string] $Path) {
+    foreach ($item in Get-ChildItem -LiteralPath $Path -Force) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            return $item.FullName
+        }
+        if ($item.PSIsContainer) {
+            $found = Find-ReparsePoint $item.FullName
+            if ($found) { return $found }
+        }
+    }
+    return $null
+}
+
 function Test-Administrator {
     $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -48,6 +63,12 @@ function Remove-InstalledFolder {
     # シンボリックリンクやジャンクションだと、リンク先の別の場所を消すおそれがある
     if ((Test-ReparsePoint $programsFolder) -or (Test-ReparsePoint $destination)) {
         throw "$destination またはその親のフォルダーがシンボリックリンク（ジャンクション）です。意図しない場所を削除しないよう中止します。"
+    }
+    # Windows PowerShell 5.1 の Remove-Item -Recurse は、フォルダーの中のディレクトリへのリンクをたどり、
+    # リンク先の中身まで消すことがある（PowerShell/PowerShell#621。PowerShell 6 以降で修正）
+    $reparsePoint = Find-ReparsePoint $destination
+    if ($reparsePoint) {
+        throw "$destination の中に、シンボリックリンク（ジャンクション）があります（$reparsePoint）。リンク先を削除しないよう、何も削除せずに中止します。リンクを削除してから、もう一度実行してください。"
     }
     $hasExe = Test-Path -LiteralPath $installedExe -PathType Leaf
     $hasMarker = Test-Path -LiteralPath (Join-Path $destination $installMarkerName) -PathType Leaf
