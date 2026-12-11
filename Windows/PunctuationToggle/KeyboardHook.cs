@@ -165,6 +165,9 @@ internal sealed partial class KeyboardHook : IDisposable
     private readonly HookProc mouseProc;
     private readonly Thread hookThread;
 
+    // 専用のスレッドだけが使う。握りつぶした押し下げを覚え、押し続けたときのリピートを見分ける
+    private readonly KeyboardHookInputConverter inputConverter = new(IsKeyDown);
+
     // 以下は専用のスレッドだけが読み書きする（登録の結果は、コンストラクターが started を待ってから読む）
     private uint hookThreadId;
     private IntPtr keyboardHook;
@@ -243,6 +246,8 @@ internal sealed partial class KeyboardHook : IDisposable
             {
                 Uninstall();
                 Install(module);
+                // 登録し直すのは、離した入力を取りこぼしたおそれがあるとき（ロックの解除・スリープからの復帰など）
+                inputConverter.Reset();
             }
         }
         Uninstall();
@@ -277,11 +282,14 @@ internal sealed partial class KeyboardHook : IDisposable
         {
             var hookStruct = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             // 自分で送り直した入力は、判定に使わずにそのまま渡す
-            if (hookStruct.dwExtraInfo != SelfInjectedMarker && ToKeyboardInput(wParam.ToInt32(), hookStruct) is { } input)
+            // 仮想キーコードは 1〜254、flags は下位の数ビットだけを使うので、int に収まる
+            if (hookStruct.dwExtraInfo != SelfInjectedMarker &&
+                inputConverter.Convert(wParam.ToInt32(), (int)hookStruct.vkCode, (int)hookStruct.flags) is { } input)
             {
                 switch (CallHandler(input))
                 {
                     case HookAction.Suppress:
+                        inputConverter.RecordSuppressed(input);
                         return SuppressInput;
                     // 送れなかった場合は、離した入力をそのまま渡す（キーが押されたままにならないように）
                     case HookAction.ReplayKeyUpWithMenuMask when SendMenuMaskAndKeyUp(hookStruct):
@@ -353,12 +361,6 @@ internal sealed partial class KeyboardHook : IDisposable
             handlerFailed(exception);
             return HookAction.PassThrough;
         }
-    }
-
-    private static KeyboardInput? ToKeyboardInput(int message, KBDLLHOOKSTRUCT hookStruct)
-    {
-        // 仮想キーコードは 1〜254、flags は下位の数ビットだけを使うので、int に収まる
-        return KeyboardHookInput.FromHookMessage(message, (int)hookStruct.vkCode, (int)hookStruct.flags, IsKeyDown);
     }
 
     private static bool IsKeyDown(int virtualKey) => (GetAsyncKeyState(virtualKey) & KeyDownBit) != 0;
