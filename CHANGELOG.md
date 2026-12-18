@@ -10,6 +10,7 @@
 
 ### 変更
 
+- README に商標の表示を足し、`docs/how-it-works.md` に、Windows 版がフォーカスを移すときに Windows の前面のウィンドウの制限を受けずに移していることと、その理由を書きました。
 - 両 OS の zip に、外部の方から受け入れた変更の著作権表示（`NOTICE.md`）を入れるようにしました。
 - 行動規範（`CODE_OF_CONDUCT.md`）に、基にした Contributor Covenant 2.1 とそのライセンス（CC BY 4.0）、改変したことを書きました。
 - 使い方の説明（`docs/usage.md`）で、Microsoft IME の設定画面の一部を切り抜いた画像をやめ、項目の場所を文章だけで書くようにしました。
