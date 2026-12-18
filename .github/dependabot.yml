@@ -48,7 +48,7 @@ updates:
       test-packages:
         patterns: ["*"]
 
-  # global.json の .NET SDK の版（配布する Windows 版の exe に含まれる .NET ランタイムの版も決まる）
+  # global.json の .NET SDK の版（配布する Windows 版の exe が対象にする .NET の版も、TargetFramework とともにこれに合わせる）
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:
