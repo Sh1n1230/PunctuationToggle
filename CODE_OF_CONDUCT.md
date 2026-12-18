@@ -25,3 +25,5 @@
 メンテナーは個人の連絡先（メールアドレスなど）を公開していません。報告の経路は GitHub の上記の仕組みだけです。メンテナーは報告内容を確認し、コメントの編集・削除や参加の制限など、適切と判断した措置を取ります。報告者のプライバシーは尊重されます。
 
 詳しい内容と対応の指針は、[Contributor Covenant 2.1 の原文](https://www.contributor-covenant.org/ja/version/2/1/code_of_conduct/) を参照してください。
+
+この行動規範は、[Contributor Covenant 2.1](https://www.contributor-covenant.org/ja/version/2/1/code_of_conduct/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の日本語訳を基に、要約・改変して作成しました。

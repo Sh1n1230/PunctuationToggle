@@ -14,7 +14,7 @@ public enum KeyboardInputKind
 
 /// <summary>
 /// キーボード・マウスの入力のうち、切り替えキーの判定に必要な情報だけを取り出したもの。
-/// 低レベルフックで受け取った入力から作る（<see cref="KeyboardHookInput"/> を参照）。
+/// 低レベルフックで受け取った入力から作る（<see cref="KeyboardHookInputConverter"/> を参照）。
 /// </summary>
 /// <param name="Kind">入力の種類。</param>
 /// <param name="VirtualKey">キーの仮想キーコード（<see cref="KeyboardInputKind.Mouse"/> では 0）。</param>
@@ -64,6 +64,8 @@ public static class KeyboardHookInput
     /// <param name="isKeyDown">
     /// 仮想キーコードのキーが押されているか（GetAsyncKeyState）。
     /// フックはキーの状態が更新される前に呼ばれるので、押し下げのキー自身は前回の状態が返る。
+    /// フックで握りつぶした押し下げではキーの状態が更新されないので、アプリの入力には
+    /// それを補う <see cref="KeyboardHookInputConverter"/> を使う。
     /// </param>
     /// <remarks>
     /// 整合性レベルが低いプロセス（ブラウザーのサンドボックスなど）が注入した入力は、
@@ -95,4 +97,62 @@ public static class KeyboardHookInput
                 return null;
         }
     }
+}
+
+/// <summary>
+/// 低レベルキーボードフックで受け取った入力を、ほかのアプリに渡さなかった押し下げを覚えながら
+/// <see cref="KeyboardInput"/> に変換する。
+/// </summary>
+/// <remarks>
+/// <para>
+/// 押しっぱなしのリピートかどうかは、そのキーがすでに押されているか（GetAsyncKeyState）で決める。
+/// ところが、非同期のキーの状態は、すべての低レベルフックが入力を通した後で更新されるので、
+/// フックで握りつぶした押し下げでは「離れている」のまま残る。そのままでは、修飾キー以外の切り替えキー
+/// （F13・無変換など）を押し続けると、リピートのたびにリピートでない押し下げとみなされ、切り替わり続ける。
+/// そこで、握りつぶした押し下げのキーを離すまで覚え、押されているとみなす。
+/// https://learn.microsoft.com/windows/win32/winmsg/lowlevelkeyboardproc
+/// https://devblogs.microsoft.com/oldnewthing/20140213-00/?p=1773
+/// </para>
+/// <para>
+/// 離した入力を取りこぼすと、そのキーの次の押し下げはリピートとみなされる（切り替わらない）。
+/// <see cref="Reset"/>（メニューを開いたとき、画面のロックの解除、スリープからの復帰）で元に戻る。
+/// </para>
+/// <para>フックの専用のスレッドだけから使う（スレッドセーフではない）。</para>
+/// </remarks>
+/// <param name="isKeyDown">仮想キーコードのキーが押されているか（GetAsyncKeyState）。</param>
+public sealed class KeyboardHookInputConverter(Func<int, bool> isKeyDown)
+{
+    // 押し下げをほかのアプリに渡さず、まだ離されていないキー
+    private readonly HashSet<int> suppressedKeysHeld = [];
+
+    /// <summary>フックで受け取った入力を変換する。判定に使わない入力では null を返す。</summary>
+    /// <param name="message">フックの wParam（WM_KEYDOWN など）。</param>
+    /// <param name="virtualKey">KBDLLHOOKSTRUCT の vkCode。</param>
+    /// <param name="flags">KBDLLHOOKSTRUCT の flags。</param>
+    public KeyboardInput? Convert(int message, int virtualKey, int flags)
+    {
+        var input = KeyboardHookInput.FromHookMessage(message, virtualKey, flags, IsHeld);
+        if (input is { Kind: KeyboardInputKind.KeyUp })
+        {
+            suppressedKeysHeld.Remove(virtualKey);
+        }
+        return input;
+    }
+
+    /// <summary>
+    /// <see cref="Convert"/> で変換した入力を、ほかのアプリに渡さなかったことを知らせる。
+    /// 押し下げなら、離すまでそのキーを押されているとみなす。
+    /// </summary>
+    public void RecordSuppressed(KeyboardInput input)
+    {
+        if (input.Kind == KeyboardInputKind.KeyDown)
+        {
+            suppressedKeysHeld.Add(input.VirtualKey);
+        }
+    }
+
+    /// <summary>覚えている押し下げを消す。離した入力を取りこぼしたままにならないようにする。</summary>
+    public void Reset() => suppressedKeysHeld.Clear();
+
+    private bool IsHeld(int virtualKey) => isKeyDown(virtualKey) || suppressedKeysHeld.Contains(virtualKey);
 }

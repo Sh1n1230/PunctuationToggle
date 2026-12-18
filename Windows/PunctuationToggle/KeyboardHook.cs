@@ -159,11 +159,15 @@ internal sealed partial class KeyboardHook : IDisposable
 
     private readonly Func<KeyboardInput, HookAction> inputHandler;
     private readonly Action<Exception> handlerFailed;
+    private readonly Action<int?> reinstalled;
 
     // 関数ポインターだけを渡したデリゲートが GC に回収されないよう、フィールドで保持する
     private readonly HookProc keyboardProc;
     private readonly HookProc mouseProc;
     private readonly Thread hookThread;
+
+    // 専用のスレッドだけが使う。握りつぶした押し下げを覚え、押し続けたときのリピートを見分ける
+    private readonly KeyboardHookInputConverter inputConverter = new(IsKeyDown);
 
     // 以下は専用のスレッドだけが読み書きする（登録の結果は、コンストラクターが started を待ってから読む）
     private uint hookThreadId;
@@ -176,11 +180,17 @@ internal sealed partial class KeyboardHook : IDisposable
     /// <param name="handlerFailed">
     /// <paramref name="inputHandler"/> が例外を投げたときに、フックの専用のスレッドで呼ばれる（その入力はほかのアプリに渡す）。
     /// </param>
+    /// <param name="reinstalled">
+    /// <see cref="Reinstall"/> で登録し直した後に、フックの専用のスレッドで呼ばれる。
+    /// キーボードのフックを登録し直せた場合は null、できなかった場合は Win32 のエラーコードを受け取る。
+    /// </param>
     /// <exception cref="Win32Exception">キーボードのフックを登録できなかった場合。</exception>
-    public KeyboardHook(Func<KeyboardInput, HookAction> inputHandler, Action<Exception> handlerFailed)
+    public KeyboardHook(
+        Func<KeyboardInput, HookAction> inputHandler, Action<Exception> handlerFailed, Action<int?> reinstalled)
     {
         this.inputHandler = inputHandler;
         this.handlerFailed = handlerFailed;
+        this.reinstalled = reinstalled;
         keyboardProc = KeyboardProc;
         mouseProc = MouseProc;
 
@@ -210,6 +220,7 @@ internal sealed partial class KeyboardHook : IDisposable
     /// <summary>
     /// フックを外して登録し直す。処理が LowLevelHooksTimeout を超えて Windows にフックを外された場合
     /// （外されたことはアプリに知らされない）に、切り替えキーを使えるように戻す。
+    /// 結果は、コンストラクターに渡した reinstalled で知らせる。
     /// </summary>
     public void Reinstall() =>
         PostThreadMessage(hookThreadId, ReinstallMessage, IntPtr.Zero, IntPtr.Zero);
@@ -243,6 +254,10 @@ internal sealed partial class KeyboardHook : IDisposable
             {
                 Uninstall();
                 Install(module);
+                // 登録し直すのは、離した入力を取りこぼしたおそれがあるとき（ロックの解除・スリープからの復帰など）
+                inputConverter.Reset();
+                // 登録できなかった場合も、メッセージループは続ける（次の Reinstall でもう一度登録を試す）
+                reinstalled(keyboardHook == IntPtr.Zero ? keyboardHookError : null);
             }
         }
         Uninstall();
@@ -277,11 +292,14 @@ internal sealed partial class KeyboardHook : IDisposable
         {
             var hookStruct = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             // 自分で送り直した入力は、判定に使わずにそのまま渡す
-            if (hookStruct.dwExtraInfo != SelfInjectedMarker && ToKeyboardInput(wParam.ToInt32(), hookStruct) is { } input)
+            // 仮想キーコードは 1〜254、flags は下位の数ビットだけを使うので、int に収まる
+            if (hookStruct.dwExtraInfo != SelfInjectedMarker &&
+                inputConverter.Convert(wParam.ToInt32(), (int)hookStruct.vkCode, (int)hookStruct.flags) is { } input)
             {
                 switch (CallHandler(input))
                 {
                     case HookAction.Suppress:
+                        inputConverter.RecordSuppressed(input);
                         return SuppressInput;
                     // 送れなかった場合は、離した入力をそのまま渡す（キーが押されたままにならないように）
                     case HookAction.ReplayKeyUpWithMenuMask when SendMenuMaskAndKeyUp(hookStruct):
@@ -353,12 +371,6 @@ internal sealed partial class KeyboardHook : IDisposable
             handlerFailed(exception);
             return HookAction.PassThrough;
         }
-    }
-
-    private static KeyboardInput? ToKeyboardInput(int message, KBDLLHOOKSTRUCT hookStruct)
-    {
-        // 仮想キーコードは 1〜254、flags は下位の数ビットだけを使うので、int に収まる
-        return KeyboardHookInput.FromHookMessage(message, (int)hookStruct.vkCode, (int)hookStruct.flags, IsKeyDown);
     }
 
     private static bool IsKeyDown(int virtualKey) => (GetAsyncKeyState(virtualKey) & KeyDownBit) != 0;

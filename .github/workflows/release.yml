@@ -2,7 +2,7 @@
 # 内容を確認してから、GitHub のリリース画面で公開すること。
 #
 # 配布用ファイルのビルドに影響するファイル（このワークフロー、両 OS のアプリのソースとプロジェクトの設定、
-# リリースのジョブで動くテスト、SDK の版と NuGet の設定、zip に入れる LICENSE）を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでを確かめ、
+# リリースのジョブで動くテスト、SDK の版と NuGet の設定、zip に入れる LICENSE と NOTICE.md）を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでを確かめ、
 # できたファイルを Actions の成果物として保存する。CI のビルドとは条件が違う（Windows 版はフレームワーク依存の単一ファイル、
 # macOS 版はユニバーサルバイナリ）ため、タグを付けて初めて失敗することがないようにする。
 # 公開リポジトリでは GitHub ホストのランナーは無料のため、ソースの変更も対象にしている。
@@ -19,6 +19,7 @@ on:
       - .github/workflows/release.yml
       - global.json
       - LICENSE
+      - NOTICE.md
       - Windows/licenses/**
       - Windows/Directory.Build.props
       - Windows/PunctuationToggle/**
@@ -207,7 +208,7 @@ jobs:
         shell: pwsh
         run: |
           $archive = "PunctuationToggle-$env:RELEASE_NAME-${{ matrix.runtime }}.zip"
-          Copy-Item LICENSE publish/
+          Copy-Item LICENSE, NOTICE.md publish/
           # exe の起動部分（apphost）は .NET の一部（MIT License）なので、その著作権表示と許諾表示も入れる
           Copy-Item Windows/licenses/dotnet-LICENSE.txt publish/LICENSE-dotnet.txt
           Compress-Archive -Path publish/* -DestinationPath $archive
@@ -284,10 +285,10 @@ jobs:
             *runtime*) ;;
             *) echo "::error::Hardened Runtime が有効になっていません"; exit 1 ;;
           esac
-          # Windows 版と同じく LICENSE も入れる（zip を展開すると PunctuationToggle.app と LICENSE が出てくる）
+          # Windows 版と同じく LICENSE と NOTICE.md も入れる（zip を展開すると PunctuationToggle.app・LICENSE・NOTICE.md が出てくる）
           mkdir stage
           ditto "$app" stage/PunctuationToggle.app
-          cp LICENSE stage/
+          cp LICENSE NOTICE.md stage/
           ditto -c -k stage "$archive"
           echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
           echo "SBOM=PunctuationToggle-$RELEASE_NAME-macOS.cdx.json" >> "$GITHUB_ENV"

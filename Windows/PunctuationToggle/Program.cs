@@ -20,18 +20,15 @@ internal static class Program
     private static void Main()
     {
         // 二重に起動すると切り替えキーで2回切り替わってしまうので防ぐ
-        using var mutex = new Mutex(initiallyOwned: true, MutexName, out var isFirstInstance);
+        using var mutex = TryCreateSingleInstanceMutex(out var isFirstInstance);
+        if (mutex is null)
+        {
+            ShowAlreadyRunningMessage();
+            return;
+        }
         if (!isFirstInstance)
         {
-            // タスクトレイのアイコンは隠れていることが多く、何も起きないと起動に失敗したように見えるため、
-            // すでに動いているプロセスに知らせ、そちらで通知を出してもらう（アイコンの場所も示せる）
-            if (EventWaitHandle.TryOpenExisting(AlreadyRunningEventName, out var alreadyRunningEvent))
-            {
-                using (alreadyRunningEvent)
-                {
-                    alreadyRunningEvent.Set();
-                }
-            }
+            NotifyRunningInstance();
             return;
         }
         using var alreadyRunning = new EventWaitHandle(false, EventResetMode.AutoReset, AlreadyRunningEventName);
@@ -77,10 +74,9 @@ internal static class Program
 
         using (application)
         {
-            var uiContext = SynchronizationContext.Current;
             var alreadyRunningWait = ThreadPool.RegisterWaitForSingleObject(
                 alreadyRunning,
-                (_, _) => uiContext?.Post(_ => application.ShowAlreadyRunningNotice(), null),
+                (_, _) => application.RequestAlreadyRunningNotice(),
                 state: null,
                 Timeout.Infinite,
                 executeOnlyOnce: false);
@@ -99,6 +95,58 @@ internal static class Program
             ShowFatalError(fatalException);
         }
     }
+
+    /// <summary>二重起動を防ぐ Mutex を作るか、すでにあれば開く。開く権限が無い場合は null を返す。</summary>
+    /// <param name="isFirstInstance">新しく作った（ほかに起動しているプロセスが無い）か。</param>
+    private static Mutex? TryCreateSingleInstanceMutex(out bool isFirstInstance)
+    {
+        try
+        {
+            return new Mutex(initiallyOwned: true, MutexName, out isFirstInstance);
+        }
+        // 管理者として動いているプロセスが作った Mutex は、既定のアクセス権のため、ふつうの権限のプロセスからは開けない。
+        // 開けないのは Mutex がすでにあるときなので、すでに起動しているとみなす
+        catch (UnauthorizedAccessException)
+        {
+            isFirstInstance = false;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// すでに動いているプロセスに、もう一度起動されたことを知らせ、そちらで通知を出してもらう。
+    /// タスクトレイのアイコンは隠れていることが多く、何も起きないと起動に失敗したように見えるため（通知ではアイコンの場所も示せる）。
+    /// </summary>
+    private static void NotifyRunningInstance()
+    {
+        EventWaitHandle? alreadyRunningEvent;
+        try
+        {
+            // 動いているプロセスがまだイベントを作っていない（起動の途中）ときは、知らせられないので何もしない
+            if (!EventWaitHandle.TryOpenExisting(AlreadyRunningEventName, out alreadyRunningEvent))
+            {
+                return;
+            }
+        }
+        // 管理者として動いているプロセスが作ったイベントは開けない（TryCreateSingleInstanceMutex を参照）
+        catch (UnauthorizedAccessException)
+        {
+            ShowAlreadyRunningMessage();
+            return;
+        }
+        using (alreadyRunningEvent)
+        {
+            alreadyRunningEvent.Set();
+        }
+    }
+
+    /// <summary>すでに動いているプロセスに知らせられないときに、ダイアログで知らせる。</summary>
+    private static void ShowAlreadyRunningMessage() =>
+        MessageBox.Show(
+            "PunctuationToggle はすでに起動しています。タスクトレイ（通知領域）のアイコンから操作できます。",
+            "PunctuationToggle",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
 
     private static void ShowFatalError(Exception? exception)
     {
