@@ -1,8 +1,12 @@
 # 変更履歴
 
-このプロジェクトの主な変更点を記録します。書式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に、バージョン番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
+このプロジェクトの主な変更点を記録します。書式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に、バージョン番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います（本アプリの公開 API と番号の上げ方は [docs/versioning.md](docs/versioning.md)）。
 
 ## [Unreleased]
+
+### 追加
+
+- バージョン番号の上げ方と、その判断の対象（公開 API）を [docs/versioning.md](docs/versioning.md) に書きました。更新した後に利用者が何かする必要がある変更は、メジャーを上げます。
 
 ### 変更
 
