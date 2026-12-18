@@ -9,6 +9,7 @@
 - 両 OS の zip に、外部の方から受け入れた変更の著作権表示（`NOTICE.md`）を入れるようにしました。
 - 行動規範（`CODE_OF_CONDUCT.md`）に、基にした Contributor Covenant 2.1 とそのライセンス（CC BY 4.0）、改変したことを書きました。
 - 使い方の説明（`docs/usage.md`）で、Microsoft IME の設定画面の一部を切り抜いた画像をやめ、項目の場所を文章だけで書くようにしました。
+- Windows 版を、.NET のランタイムを含めない形（フレームワーク依存）で配るようにしました。使うには [.NET 10 デスクトップ ランタイム](https://dotnet.microsoft.com/download/dotnet/10.0)を入れる必要があります。ランタイムを含めると、その部分の .NET Library License により、配布する人が Microsoft を補償する義務などを負うためです（#377）。zip には、exe の起動部分（.NET の一部）のライセンス `LICENSE-dotnet.txt` も入れました。
 
 ### 修正
 

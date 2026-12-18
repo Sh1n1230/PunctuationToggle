@@ -3,7 +3,7 @@
 #
 # 配布用ファイルのビルドに影響するファイル（このワークフロー、両 OS のアプリのソースとプロジェクトの設定、
 # リリースのジョブで動くテスト、SDK の版と NuGet の設定、zip に入れる LICENSE と NOTICE.md）を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでを確かめ、
-# できたファイルを Actions の成果物として保存する。CI のビルドとは条件が違う（Windows 版は自己完結型の単一ファイル、
+# できたファイルを Actions の成果物として保存する。CI のビルドとは条件が違う（Windows 版はフレームワーク依存の単一ファイル、
 # macOS 版はユニバーサルバイナリ）ため、タグを付けて初めて失敗することがないようにする。
 # 公開リポジトリでは GitHub ホストのランナーは無料のため、ソースの変更も対象にしている。
 #
@@ -20,6 +20,7 @@ on:
       - global.json
       - LICENSE
       - NOTICE.md
+      - Windows/licenses/**
       - Windows/Directory.Build.props
       - Windows/PunctuationToggle/**
       - Windows/PunctuationToggle.Core/**
@@ -182,20 +183,21 @@ jobs:
           dotnet --version
           dotnet test Windows/PunctuationToggle.sln -c Release
 
-      # .NET のランタイムが無い PC でも動くよう、ランタイムを含めた1つの exe にする。
-      # 単一ファイルの exe の中身（同梱した .NET ランタイムとライブラリの版）は利用者から見えないため、
-      # 構成要素の一覧（SBOM）を添付する。SBOM は、単一ファイルにまとめる前の形の deps.json と各 DLL から作るので、
-      # 同じ引数でもう一度発行する（引数は $common にまとめ、2つの発行で食い違わないようにする）。
+      # .NET のランタイムは含めず（フレームワーク依存）、利用者の PC の .NET デスクトップ ランタイムで動く1つの exe にする。
+      # ランタイムを含めると、その部分は .NET Library License になり、配布する人に Microsoft を補償する義務などがかかるため（#377）。
+      # 一般の利用者向けにランタイムを含めて配ることにした場合は、そのライセンスの条件を満たす必要がある。
+      # 単一ファイルの exe の中身は利用者から見えないため、構成要素の一覧（SBOM）を添付する。SBOM は、単一ファイルに
+      # まとめる前の形の deps.json と各 DLL から作るので、同じ引数でもう一度発行する（引数は $common にまとめ、2つの発行で食い違わないようにする）。
+      # 単一ファイルの圧縮（EnableCompressionInSingleFile）は自己完結型でしか使えないため指定しない。
       # デバッグ用のシンボル（PDB）は zip に入れず、障害の調査のために成果物として残す
       - name: ビルド
         shell: pwsh
         run: |
           $common = @(
             'Windows/PunctuationToggle/PunctuationToggle.csproj', '-c', 'Release',
-            '-r', '${{ matrix.runtime }}', '--self-contained', '-p:DebugType=portable'
+            '-r', '${{ matrix.runtime }}', '--self-contained', 'false', '-p:DebugType=portable'
           )
-          dotnet publish @common -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true "-p:PublishDir=${{ github.workspace }}/publish/"
+          dotnet publish @common -p:PublishSingleFile=true "-p:PublishDir=${{ github.workspace }}/publish/"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish @common "-p:PublishDir=${{ github.workspace }}/sbom-source/"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -207,6 +209,8 @@ jobs:
         run: |
           $archive = "PunctuationToggle-$env:RELEASE_NAME-${{ matrix.runtime }}.zip"
           Copy-Item LICENSE, NOTICE.md publish/
+          # exe の起動部分（apphost）は .NET の一部（MIT License）なので、その著作権表示と許諾表示も入れる
+          Copy-Item Windows/licenses/dotnet-LICENSE.txt publish/LICENSE-dotnet.txt
           Compress-Archive -Path publish/* -DestinationPath $archive
           "ARCHIVE=$archive" >> $env:GITHUB_ENV
           "SBOM=PunctuationToggle-$env:RELEASE_NAME-${{ matrix.runtime }}.cdx.json" >> $env:GITHUB_ENV

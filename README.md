@@ -22,7 +22,7 @@
 
 | | macOS | Windows |
 |---|---|---|
-| 動く環境 | macOS 26 以降 | Windows 11（Windows 10 でも動く見込みですが、確かめていません） |
+| 動く環境 | macOS 26 以降 | Windows 11（Windows 10 でも動く見込みですが、確かめていません）と [.NET 10 デスクトップ ランタイム](https://dotnet.microsoft.com/download/dotnet/10.0) |
 | 対象の日本語入力 | macOS の日本語入力 | Microsoft IME |
 | 初めの切り替えキー | 右 Command | 右 Ctrl |
 
@@ -41,9 +41,10 @@
 
 ### Windows
 
-1. `PunctuationToggle-<バージョン>-win-x64.zip`（Arm の場合は `win-arm64`）をダウンロードし、[ファイルを確かめます](docs/install.md#ダウンロードしたファイルの検証)。
-2. PunctuationToggle だけを入れるフォルダー（例: `%LOCALAPPDATA%\Programs\PunctuationToggle`）に展開し、`PunctuationToggle.exe` を起動します。「ダウンロード」フォルダーでそのまま起動しないでください（[理由](docs/install.md#置き場所-1)）。
-3. SmartScreen の警告が出たときは、「詳細情報」を押し、「実行」を選びます。
+1. [.NET 10 デスクトップ ランタイム](https://dotnet.microsoft.com/download/dotnet/10.0)を入れていない場合は、入れます（[詳しく](docs/install.md#net-デスクトップ-ランタイム)）。
+2. `PunctuationToggle-<バージョン>-win-x64.zip`（Arm の場合は `win-arm64`）をダウンロードし、[ファイルを確かめます](docs/install.md#ダウンロードしたファイルの検証)。
+3. PunctuationToggle だけを入れるフォルダー（例: `%LOCALAPPDATA%\Programs\PunctuationToggle`）に展開し、`PunctuationToggle.exe` を起動します。「ダウンロード」フォルダーでそのまま起動しないでください（[理由](docs/install.md#置き場所-1)）。
+4. SmartScreen の警告が出たときは、「詳細情報」を押し、「実行」を選びます。
 
 更新とアンインストールの方法は [docs/install.md](docs/install.md) にあります。
 
