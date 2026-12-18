@@ -21,6 +21,7 @@ PunctuationToggle/
 │   ├── PunctuationToggle.WindowsTests/  レジストリの読み書きと変更通知のテスト（Windows だけ。HKCU\Software\PunctuationToggle.Tests の下だけを使う）
 │   ├── Directory.Packages.props    テストのプロジェクトが使う NuGet パッケージの版
 │   ├── Scripts/                    開発用のスクリプト（macOS 版のアイコンの PNG から .ico を作る generate_app_icon.ps1）
+│   ├── licenses/                   配布用の zip に入れる .NET のライセンス（exe の起動部分の apphost が .NET の一部のため）
 │   ├── PunctuationToggle.sln
 │   └── install.ps1 / uninstall.ps1   （共通の手順は InstallCommon.ps1）
 ├── testdata/                       両 OS の Core のテストが読む共通のテストベクタ
@@ -93,6 +94,7 @@ CI では、両 OS の Core の単体テストのカバレッジを集計し、A
 
 - 切り替えキーの単独押しで「、。」⇔「，．」が切り替わり、メモ帳・テキストエディット・ブラウザなどで入力する句読点が変わる。
 - 切り替えキーを使ったショートカット（右Command＋C、右Ctrl＋C など）やクリックでは切り替わらない。
+- 修飾キー以外の切り替えキー（F13、無変換など）を2秒ほど押し続けても、1回だけ切り替わる（表示が点滅しない）。
 - 「切り替えキーを変更…」で修飾キーとそれ以外のキー（F13、無変換など）を設定でき、アプリを再起動しても設定が残る。文字キーは設定できない。
 - 「切り替えキーを変更…」のウィンドウを開いたままほかのアプリに切り替えると、設定ウィンドウが閉じ、そのアプリで普通に文字を入力でき、切り替えキーも元どおり効く。
 - ほかのアプリ（メモやメモ帳など）が前面のときにメニューから「切り替えキーを変更…」を選んでも、設定ウィンドウが表示される。
@@ -195,4 +197,4 @@ CI とリリースのランナーは、`windows-latest` のようなラベルで
 
 テストやビルドのジョブは読み取り権限だけで動かし、リリースへの書き込み権限はビルド済みのファイルを添付する最後のジョブにだけ与えています。ワークフローを変更するときもこの分担を保ってください。
 
-配布用ファイルのビルドに影響するファイル（`.github/workflows/release.yml`、`global.json`、`nuget.config`、`LICENSE`、`Windows/Directory.Build.props`、`Windows/PunctuationToggle/`・`Windows/PunctuationToggle.Core/`・`macOS/PunctuationToggle/`・`macOS/PunctuationToggle.xcodeproj/` 以下、リリースのジョブで動くテスト（`Windows/PunctuationToggle.Tests/`・`Windows/PunctuationToggle.WindowsTests/`・`Windows/Directory.Packages.props`・`Windows/PunctuationToggle.sln`・`macOS/Tests/`・`macOS/Package.swift`・`testdata/`））を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでが実行され、できた zip を Actions の成果物からダウンロードして確かめられます。条件は `release.yml` の `pull_request.paths` にあります。
+配布用ファイルのビルドに影響するファイル（`.github/workflows/release.yml`、`global.json`、`nuget.config`、`LICENSE`、`NOTICE.md`、`Windows/licenses/`、`Windows/Directory.Build.props`、`Windows/PunctuationToggle/`・`Windows/PunctuationToggle.Core/`・`macOS/PunctuationToggle/`・`macOS/PunctuationToggle.xcodeproj/` 以下、リリースのジョブで動くテスト（`Windows/PunctuationToggle.Tests/`・`Windows/PunctuationToggle.WindowsTests/`・`Windows/Directory.Packages.props`・`Windows/PunctuationToggle.sln`・`macOS/Tests/`・`macOS/Package.swift`・`testdata/`））を変更した Pull Request では、リリースは作らずに配布用ファイルのビルドまでが実行され、できた zip を Actions の成果物からダウンロードして確かめられます。条件は `release.yml` の `pull_request.paths` にあります。

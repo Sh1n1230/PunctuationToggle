@@ -62,6 +62,4 @@ macOS の F1〜F12 は、システム設定の「キーボード」→「F1、F2
 
 ### Windows
 
-設定の「時刻と言語」→「言語と地域」→「Microsoft IME」→「全般」の「句読点」です（Windows 11 version 26H2 で確認）。
-
-<img src="images/windows-settings-punctuation.png" width="298" alt="Microsoft IME の全般の設定。「句読点」で「、。」が選ばれている">
+設定の「時刻と言語」→「言語と地域」→「Microsoft IME」→「全般」の「句読点」です（Windows 11 version 26H2 で確認）。一覧から「、。」や「，．」を選びます。

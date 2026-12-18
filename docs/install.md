@@ -24,9 +24,17 @@
 
 ## Windows
 
+### .NET デスクトップ ランタイム
+
+Windows 版は、.NET のランタイムを含めずに配っています。[.NET 10 のダウンロードのページ](https://dotnet.microsoft.com/download/dotnet/10.0)の「.NET デスクトップ ランタイム」（英語の表記は .NET Desktop Runtime）から、PC に合うもの（x64 または Arm64）を入れてください。.NET 10 の SDK を入れている場合は、すでに入っています。`dotnet --list-runtimes` に `Microsoft.WindowsDesktop.App 10.` で始まる行があれば、入っています。
+
+入れずに起動すると、.NET を入れるよう求めるダイアログが表示されます。
+
+ランタイムを含めて配ると、その部分には .NET Library License がかかり、配布する人が Microsoft を補償する義務などを負うため、含めない形にしています（[#377](https://github.com/Sh1n1230/PunctuationToggle/issues/377)）。
+
 ### 置き場所
 
-zip は、PunctuationToggle だけを入れるフォルダー（例: `%LOCALAPPDATA%\Programs\PunctuationToggle`）に展開してから起動してください。.NET ランタイムを入れる必要も、管理者の権限も要りません。
+zip は、PunctuationToggle だけを入れるフォルダー（例: `%LOCALAPPDATA%\Programs\PunctuationToggle`）に展開してから起動してください。管理者の権限は要りません。
 
 > [!IMPORTANT]
 > 「ダウンロード」フォルダーやデスクトップなど、ほかのファイルが置かれる場所で、そのまま起動しないでください。Windows は、exe と同じフォルダーにある DLL を先に読み込みます。悪意のある DLL（`version.dll` など）が同じフォルダーにあると、キー入力を受け取る本アプリの権限で読み込まれてしまいます。「ログイン時に起動」も、起動した場所を登録します。
@@ -88,7 +96,7 @@ if ($entries.Count -ne 1) {
 
 ### SBOM（アプリに含まれるものの一覧）
 
-v1.4.0 からのリリースには、アプリに含まれるものの一覧（SBOM。CycloneDX 形式の `PunctuationToggle-<バージョン>-win-x64.cdx.json` など）を添付しています。Windows 版は、exe に含まれる .NET ランタイムとライブラリの一覧です。.NET に脆弱性が見つかったときに、使っている版が影響を受けるかを調べられます。macOS 版にも同じ形式の SBOM（`PunctuationToggle-<バージョン>-macOS.cdx.json`）を添付しています（macOS 版は OS のフレームワークだけを使っているので、外部のライブラリは含みません）。SBOM にも来歴証明を付けています。
+v1.4.0 からのリリースには、アプリに含まれるものの一覧（SBOM。CycloneDX 形式の `PunctuationToggle-<バージョン>-win-x64.cdx.json` など）を添付しています。Windows 版は、exe に含まれるものの一覧です（v1.4.0 は exe に .NET ランタイムを含めていたので、その版の一覧です。次の版からはランタイムを含めないので、.NET の脆弱性の影響は、入れた .NET デスクトップ ランタイムの版で確かめてください）。macOS 版にも同じ形式の SBOM（`PunctuationToggle-<バージョン>-macOS.cdx.json`）を添付しています（macOS 版は OS のフレームワークだけを使っているので、外部のライブラリは含みません）。SBOM にも来歴証明を付けています。
 
 ## 新しい版の確認
 
