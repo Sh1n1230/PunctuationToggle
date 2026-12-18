@@ -33,6 +33,7 @@ PunctuationToggle/
 │   ├── lint/                       CI の「コーディング規約」ジョブのツールの版の固定と設定
 │   └── scripts/                    ワークフローから使うスクリプト
 ├── CLAUDE.md / AGENTS.md           AI のコーディングエージェント向けの指示（CLAUDE.md が正。AGENTS.md は参照だけ）
+├── .claude/skills/japanese-tech-writing/  日本語の技術文書の規範（k16shikano の gist をそのまま入れたもの。文書の決まりで参照する）
 ├── NOTICE.md                       MIT License で受け入れた変更の著作権表示
 ├── ruff.toml                       Python の ruff の設定
 ├── global.json                     .NET SDK の版
@@ -150,6 +151,22 @@ CI では、両 OS の Core の単体テストのカバレッジを集計し、A
 - Dependabot の Pull Request は、`.github/dependabot.yml` の `commit-message` で、どの種類の依存でも `build(deps): …` の形になります。
 - 関係する Issue は、Pull Request の本文に `Fixes #45` のように書きます（マージすると Issue が閉じます）。閉じない関係は `Refs #45` と書きます。
 
+## レビューのコメント
+
+Pull Request のレビューでは、指摘の重さが伝わるように、コメントの先頭に [Conventional Comments](https://conventionalcomments.org/) のラベルを付けます。書き方（`<ラベル> [装飾]: <要点>`）とラベルの意味は Conventional Comments のページのとおりで、本リポジトリでは次のラベルを使います。
+
+| ラベル | 使うとき |
+|---|---|
+| `praise:` | 良いところを伝える |
+| `issue:` | 直すべき問題。直し方の案を `suggestion:` で添える |
+| `suggestion:` | 改善の提案。理由も書く |
+| `todo:` | 小さいが必要な変更 |
+| `question:` | 問題かどうか分からず、確かめたい |
+| `nitpick:` | 好みの範囲。直さなくてよい |
+| `note:` | 知らせるだけで、対応は要らない |
+
+マージの前に直すものは `issue (blocking):`、後でもよいものは `suggestion (non-blocking):` のように、装飾を付けて分けます。AI のエージェントや外部のツールによるレビューの結果を Pull Request に書くときも、同じラベルを付けます。
+
 ## コーディング規約
 
 - 各言語の標準的な命名規則と書式に従います（Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/)、C#: [.NET のコーディング規則](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions)、Python: PEP 8）。インデントなどの基本設定は `.editorconfig` にあります。
@@ -157,7 +174,7 @@ CI では、両 OS の Core の単体テストのカバレッジを集計し、A
 - 数値の意味が分からない定数（キーコードやレジストリのビットなど）は、名前を付けた定数にして、出典や意味をコメントに書きます。
 - コメントとユーザーに表示する文字列は日本語で書きます。コメントには「何をしているか」よりも「なぜそうしているか」を書きます。
 - ソースファイルには、ライセンスの告知を入れません（ルートの LICENSE で示します）。
-- 文書（README・CONTRIBUTING など）は、「です・ます」の易しい文体で書きます。「〜である」「〜して差し支えない」のような硬い言い回しや、難しい漢語は避けます。
+- 文書（README・CONTRIBUTING など）は、「です・ます」の易しい文体で書きます。「〜である」「〜して差し支えない」のような硬い言い回しや、難しい漢語は避けます。文章の組み立て（段落の構成、見出しの付け方、強調や繰り返しの抑え方）は、[日本語の技術文書の規範](.claude/skills/japanese-tech-writing/SKILL.md)（k16shikano の japanese-tech-writing。Unlicense）に従います。食い違うときは、この節の決まりを優先します。
 - 警告はエラーとして扱います。macOS 版はアプリ（`SWIFT_TREAT_WARNINGS_AS_ERRORS`・`GCC_TREAT_WARNINGS_AS_ERRORS`）と Core の `Package.swift`（`treatAllWarnings(as: .error)`）、Windows 版は `TreatWarningsAsErrors` と .NET のコード分析（`AnalysisLevel=latest-recommended`）を有効にしています。警告が出ない状態を保ってください。
 
 ### 書式の確認

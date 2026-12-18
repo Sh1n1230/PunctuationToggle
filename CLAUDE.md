@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-このリポジトリで作業するときの要点（AI のコーディングエージェント向けの指示はこのファイルだけに書く。AGENTS.md はここを参照するだけ）。ビルド・テスト・コーディング規約・リリースの詳細は [CONTRIBUTING.md](CONTRIBUTING.md) にあり、そちらが正。ここには、それを読んだうえで間違えやすい点だけを書く。
+このリポジトリで作業するときの要点（AI のコーディングエージェント向けの指示は、このファイルと、ここから参照するスキル（`.claude/skills/`）だけに書く。AGENTS.md はここを参照するだけ）。ビルド・テスト・コーディング規約・リリースの詳細は [CONTRIBUTING.md](CONTRIBUTING.md) にあり、そちらが正。ここには、それを読んだうえで間違えやすい点だけを書く。
 
 ## 全体の構成
 
@@ -28,6 +28,11 @@
 - macOS 版はアプリも `swift test` も既定のアクター隔離がメインアクター。Core の型には `nonisolated` を付ける（付けないとテストの引数などから使えない）。
 - macOS 版も警告をエラーにしている（アプリは `SWIFT_TREAT_WARNINGS_AS_ERRORS`、Core は `Package.swift` の `treatAllWarnings`）。
 - 判定の仕様を変えるときは、先に Core のテストを追加・修正する。両 OS に共通の判定は `testdata/trigger_key_vectors.json` に書く（両方のテストが読む）。
+
+## 文書とレビュー
+
+- 文書（README・docs・CONTRIBUTING・CHANGELOG、Issue と Pull Request の本文）を書くときや直すときは、[`.claude/skills/japanese-tech-writing/SKILL.md`](.claude/skills/japanese-tech-writing/SKILL.md) の規範に従う。k16shikano の gist（版は SKILL.md の `metadata`）をそのまま入れたもので、技術書の原稿を主な対象にしている。CONTRIBUTING.md の文書の決まり（易しい「です・ます」、硬い言い回しや難しい漢語を避ける）と食い違うときは、CONTRIBUTING.md を優先する。
+- Pull Request のレビューのコメントには、CONTRIBUTING.md の「レビューのコメント」にある Conventional Comments のラベルを付ける。
 
 ## 作業時の注意
 
