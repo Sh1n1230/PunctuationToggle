@@ -159,7 +159,7 @@ internal sealed partial class KeyboardHook : IDisposable
 
     private readonly Func<KeyboardInput, HookAction> inputHandler;
     private readonly Action<Exception> handlerFailed;
-    private readonly Action<int?> reinstalled;
+    private readonly Action<int?, int?> reinstalled;
 
     // 関数ポインターだけを渡したデリゲートが GC に回収されないよう、フィールドで保持する
     private readonly HookProc keyboardProc;
@@ -182,11 +182,12 @@ internal sealed partial class KeyboardHook : IDisposable
     /// </param>
     /// <param name="reinstalled">
     /// <see cref="Reinstall"/> で登録し直した後に、フックの専用のスレッドで呼ばれる。
-    /// キーボードのフックを登録し直せた場合は null、できなかった場合は Win32 のエラーコードを受け取る。
+    /// キーボードのフック・マウスのフックのそれぞれについて、登録し直せた場合は null、できなかった場合は
+    /// Win32 のエラーコードを受け取る。
     /// </param>
     /// <exception cref="Win32Exception">キーボードのフックを登録できなかった場合。</exception>
     public KeyboardHook(
-        Func<KeyboardInput, HookAction> inputHandler, Action<Exception> handlerFailed, Action<int?> reinstalled)
+        Func<KeyboardInput, HookAction> inputHandler, Action<Exception> handlerFailed, Action<int?, int?> reinstalled)
     {
         this.inputHandler = inputHandler;
         this.handlerFailed = handlerFailed;
@@ -257,7 +258,9 @@ internal sealed partial class KeyboardHook : IDisposable
                 // 登録し直すのは、離した入力を取りこぼしたおそれがあるとき（ロックの解除・スリープからの復帰など）
                 inputConverter.Reset();
                 // 登録できなかった場合も、メッセージループは続ける（次の Reinstall でもう一度登録を試す）
-                reinstalled(keyboardHook == IntPtr.Zero ? keyboardHookError : null);
+                reinstalled(
+                    keyboardHook == IntPtr.Zero ? keyboardHookError : null,
+                    mouseHook == IntPtr.Zero ? mouseHookError : null);
             }
         }
         Uninstall();
