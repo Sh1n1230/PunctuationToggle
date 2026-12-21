@@ -19,6 +19,9 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        // すでに起動しているときのダイアログにも、高 DPI 対応と既定のフォントを効かせるため、先に初期化する
+        ApplicationConfiguration.Initialize();
+
         // 二重に起動すると切り替えキーで2回切り替わってしまうので防ぐ
         using var mutex = TryCreateSingleInstanceMutex(out var isFirstInstance);
         if (mutex is null)
@@ -32,8 +35,6 @@ internal static class Program
             return;
         }
         using var alreadyRunning = new EventWaitHandle(false, EventResetMode.AutoReset, AlreadyRunningEventName);
-
-        ApplicationConfiguration.Initialize();
 
         // 想定外の例外が起きたら、知らせて終了する。キー入力を監視するアプリなので、
         // Windows Forms の既定のダイアログの「続行」で、状態が分からないまま監視を続けさせない
