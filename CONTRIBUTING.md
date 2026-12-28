@@ -44,7 +44,16 @@ PunctuationToggle/
 
 ### アプリアイコン
 
-macOS 版のアプリアイコンの PNG（`macOS/PunctuationToggle/Assets.xcassets/AppIcon.appiconset/`）は、`macOS/Scripts/generate_app_icon.swift` で描いて作っています。PNG を直接編集せず、スクリプトを直して、リポジトリのルートで `swift macOS/Scripts/generate_app_icon.swift` を実行し、できた PNG をスクリプトと一緒にコミットしてください。句読点はヒラギノ角ゴシック W7（macOS に標準で入っています）で描きます。見つからない場合、スクリプトはファイルを書き換えずにエラーで終わります。スクリプトも CI の `swift format lint` の対象（`Scripts`）です。
+macOS 版のアプリアイコンの PNG（`macOS/PunctuationToggle/Assets.xcassets/AppIcon.appiconset/`）は、`macOS/Scripts/generate_app_icon.swift` で描いて作っています。PNG を直接編集せず、スクリプトを直して作り直し、できた PNG をスクリプトと一緒にコミットしてください。スクリプトも CI の `swift format lint` の対象（`Scripts`）です。
+
+句読点は [Noto Sans JP](https://github.com/google/fonts/tree/66a36c8c94b1a5d992ee4e7f392fccfe4945767c/ofl/notosansjp)（SIL Open Font License 1.1）の Black で描きます。フォントはリポジトリに入れていないので、次のようにダウンロードして、リポジトリのルートでスクリプトに渡します。版の違うフォントを渡すと、スクリプトはファイルを書き換えずにエラーで終わります。
+
+```sh
+curl -fL -o /tmp/NotoSansJP.ttf 'https://raw.githubusercontent.com/google/fonts/66a36c8c94b1a5d992ee4e7f392fccfe4945767c/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf'
+swift macOS/Scripts/generate_app_icon.swift /tmp/NotoSansJP.ttf
+```
+
+Windows 版の `Windows/PunctuationToggle/PunctuationToggle.ico` は、この PNG から作ります。PNG を作り直したら、Windows の PowerShell 7 で `pwsh Windows/Scripts/generate_app_icon.ps1` を実行し、できた `.ico` も一緒にコミットしてください。
 
 ## ビルドとテスト
 
