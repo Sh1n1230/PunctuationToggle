@@ -49,6 +49,11 @@ func loadIconFont() -> CTFont {
 
 let iconFont = loadIconFont()
 
+/// 上段・下段の句読点の、見える範囲の中心（1024pt のキャンバスの座標）。
+/// ヒラギノ角ゴシック W7 で描いていた以前のアイコンの、句読点の輪郭の範囲を測った値
+let upperSymbolsCenter = CGPoint(x: 487.7, y: 665.1)
+let lowerSymbolsCenter = CGPoint(x: 458.9, y: 286.05)
+
 /// 1024pt のキャンバスに描いたアイコンを、指定したピクセル数の PNG にする。
 func renderIcon(pixelSize: Int) -> Data {
     let canvasSize: CGFloat = 1024
@@ -86,9 +91,8 @@ func renderIcon(pixelSize: Int) -> Data {
         )
         CTLineDraw(line, graphicsContext.cgContext)
     }
-    // 位置は、ヒラギノ角ゴシックで描いていた以前のアイコンの句読点の中心に合わせている
-    drawText("、。", center: CGPoint(x: 487.7, y: 665.1), alpha: 1)
-    drawText("，．", center: CGPoint(x: 458.9, y: 286.05), alpha: 0.75)
+    drawText("、。", center: upperSymbolsCenter, alpha: 1)
+    drawText("，．", center: lowerSymbolsCenter, alpha: 0.75)
 
     let arrow = NSBezierPath()
     arrow.lineWidth = 28
