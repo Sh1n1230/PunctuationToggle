@@ -91,6 +91,16 @@
       ]
     },
     {
+      "name": "修飾キー: 押したままクリックした後に、押しっぱなしのリピートが続いても切り替えない",
+      "trigger": "rightModifier",
+      "inputs": [
+        { "input": "modifierDown", "key": "rightModifier" },
+        { "input": "mouse" },
+        { "input": "modifierRepeat", "key": "rightModifier", "expect": {} },
+        { "input": "modifierUp", "key": "rightModifier", "expect": {} }
+      ]
+    },
+    {
       "name": "修飾キー: 押している間にスクロールしたら切り替えない",
       "trigger": "rightModifier",
       "inputs": [
@@ -360,6 +370,22 @@
       "inputs": [
         { "input": "keyDown", "key": "letterA" },
         { "input": "keyUp", "key": "letterA", "active": false, "expect": { "outcome": "waiting", "suppress": true } }
+      ]
+    },
+    {
+      "name": "前面で押し始めた修飾キーは、前面でない間の入力をはさむと、離しても読み取らない",
+      "inputs": [
+        { "input": "modifierDown", "key": "rightModifier" },
+        { "input": "keyDown", "key": "letterA", "active": false },
+        { "input": "modifierUp", "key": "rightModifier", "expect": { "outcome": "waiting" } }
+      ]
+    },
+    {
+      "name": "渡さなかった離したときの入力は1回だけで、同じキーの次の離したときの入力は渡す",
+      "inputs": [
+        { "input": "keyDown", "key": "letterA" },
+        { "input": "keyUp", "key": "letterA", "expect": { "outcome": "waiting", "suppress": true } },
+        { "input": "keyUp", "key": "letterA", "active": false, "expect": { "outcome": "waiting", "suppress": false } }
       ]
     },
     {

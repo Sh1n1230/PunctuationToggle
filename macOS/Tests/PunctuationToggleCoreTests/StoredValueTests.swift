@@ -14,6 +14,8 @@ struct StoredTriggerKeyTests {
             nil,
             -1,
             65_536,
+            // 下位16ビットに切り詰めると fn（63）になる値。切り詰めずに範囲外として扱うことを確かめる
+            65_536 + Int(KeyCode.function),
             Int.max,
             0,  // A（文字キー）
             Int(KeyCode.escape),
