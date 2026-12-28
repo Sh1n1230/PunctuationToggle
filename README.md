@@ -89,3 +89,5 @@ Windows のメニューもほぼ同じ項目です（[Windows の画像](docs/us
 ## :scroll: ライセンス
 
 [MIT License](LICENSE)。外部の方から受け入れた変更の著作権表示は [NOTICE.md](NOTICE.md) にあります。
+
+macOS は、米国およびその他の国で登録された Apple Inc. の商標です。Microsoft、Windows は、Microsoft グループの企業の商標です。

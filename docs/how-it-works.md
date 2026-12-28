@@ -31,6 +31,8 @@ Microsoft IME の句読点の設定は、レジストリの `HKCU\Software\Micro
 2. `option1` のビット 16〜17 を、「、。」にするときは `1`、「，．」にするときは `0` に書き換えます。ほかのビットは変えません。
 3. Microsoft IME は、ウィンドウにフォーカスが移ったときにレジストリの設定を読み直します。そこで、画面の外に置いた透明なウィンドウに一瞬だけフォーカスを移して元のウィンドウに戻し、使っているアプリに、変わった設定をすぐ読み込ませます。
 
+   Windows は、利用者が別のウィンドウで作業している間に、ほかのアプリがウィンドウを前面に出すことを制限しています（[SetForegroundWindow](https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-setforegroundwindow) の説明）。本アプリは、前面のウィンドウのスレッドに入力をつなぐ（`AttachThreadInput`）ことで、この制限を受けずにフォーカスを移しています。フォーカスを移すのは Microsoft IME に設定を読み直させるためだけで、50 ミリ秒後に元のウィンドウに戻します。この方式を残すことにした経緯は [#377](https://github.com/Sh1n1230/PunctuationToggle/issues/377) にあります。
+
 | ビット 16〜17 の値 | 句読点 |
 |---|---|
 | 0 | ，． |
