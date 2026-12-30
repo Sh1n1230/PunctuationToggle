@@ -1,22 +1,58 @@
 // アプリアイコン（Assets.xcassets/AppIcon.appiconset）の PNG を生成する。
-// 使い方: swift macOS/Scripts/generate_app_icon.swift
+// 使い方: swift macOS/Scripts/generate_app_icon.swift <Noto Sans JP のフォントファイル>
+// フォントの入手先は CONTRIBUTING.md の「アプリアイコン」に書いている。
 import AppKit
+import CoreText
+import CryptoKit
 
 let iconSetDirectory = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
     .appendingPathComponent("../PunctuationToggle/Assets.xcassets/AppIcon.appiconset")
     .standardizedFileURL
 
-/// 句読点を描くフォント。句読点の位置合わせ（`drawText` のずらし）はこのフォントの字面に合わせているので、
-/// 見つからない場合は別のフォントで描かずに終わる（見た目の違うアイコンを黙って上書きしないため）
-let iconFontName = "HiraginoSans-W7"
-let iconFontSize: CGFloat = 300
-guard let iconFont = NSFont(name: iconFontName, size: iconFontSize) else {
-    FileHandle.standardError.write(
-        Data("エラー: フォント \(iconFontName)（ヒラギノ角ゴシック W7）が見つかりません。ファイルは書き換えていません。\n".utf8)
-    )
+/// ファイルを書き換えずに、エラーを表示して終わる（見た目の違うアイコンを黙って上書きしないため）
+func exitWithError(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("エラー: \(message)ファイルは書き換えていません。\n".utf8))
     exit(1)
 }
+
+/// 句読点を描くフォント（Noto Sans JP の可変フォント）の SHA-256。
+/// 版によって字形が変わることがあるので、CONTRIBUTING.md に書いた版だけを受け付ける。
+/// OS に付属するフォントは、描いた画像を配布してよいかがはっきりしないので使わない（#377）。
+let iconFontDigest = "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"
+let iconFontSize: CGFloat = 300
+/// 可変フォントの太さの軸 'wght' の識別子（OpenType の仕様の、4文字のタグを並べた値）
+let weightAxisIdentifier = 0x7767_6874
+/// 最も太い Black
+let iconFontWeight = 900
+
+func loadIconFont() -> CTFont {
+    guard CommandLine.arguments.count == 2 else {
+        exitWithError("Noto Sans JP のフォントファイルを1つ指定してください（入手先は CONTRIBUTING.md の「アプリアイコン」）。")
+    }
+    let fontPath = CommandLine.arguments[1]
+    guard let fontData = FileManager.default.contents(atPath: fontPath) else {
+        exitWithError("フォント \(fontPath) を読めません。")
+    }
+    let digest = SHA256.hash(data: fontData).map { String(format: "%02x", $0) }.joined()
+    guard digest == iconFontDigest else {
+        exitWithError("フォント \(fontPath) は、CONTRIBUTING.md に書いた版ではありません（SHA-256: \(digest)）。")
+    }
+    guard let descriptor = CTFontManagerCreateFontDescriptorFromData(fontData as CFData) else {
+        exitWithError("フォント \(fontPath) を読み込めません。")
+    }
+    let weightedDescriptor = CTFontDescriptorCreateCopyWithVariation(
+        descriptor, weightAxisIdentifier as CFNumber, CGFloat(iconFontWeight)
+    )
+    return CTFontCreateWithFontDescriptor(weightedDescriptor, iconFontSize, nil)
+}
+
+let iconFont = loadIconFont()
+
+/// 上段・下段の句読点の、見える範囲の中心（1024pt のキャンバスの座標）。
+/// ヒラギノ角ゴシック W7 で描いていた以前のアイコンの、句読点の輪郭の範囲を測った値
+let upperSymbolsCenter = CGPoint(x: 487.7, y: 665.1)
+let lowerSymbolsCenter = CGPoint(x: 458.9, y: 286.05)
 
 /// 1024pt のキャンバスに描いたアイコンを、指定したピクセル数の PNG にする。
 func renderIcon(pixelSize: Int) -> Data {
@@ -29,7 +65,8 @@ func renderIcon(pixelSize: Int) -> Data {
     bitmap.size = NSSize(width: canvasSize, height: canvasSize)
 
     NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+    let graphicsContext = NSGraphicsContext(bitmapImageRep: bitmap)!
+    NSGraphicsContext.current = graphicsContext
 
     // macOS のアイコンの標準的な余白と角丸（1024pt に対して 824pt の角丸四角形）
     let tileRect = NSRect(x: 100, y: 100, width: 824, height: 824)
@@ -41,21 +78,21 @@ func renderIcon(pixelSize: Int) -> Data {
     gradient.draw(in: tilePath, angle: -90)
 
     // 上段に「、。」、下段に「，．」を描き、間に切り替えを表す両向きの矢印を置く
-    let paragraphStyle = NSMutableParagraphStyle()
-    paragraphStyle.alignment = .center
-    func drawText(_ text: String, centerY: CGFloat, alpha: CGFloat) {
+    func drawText(_ text: String, center: CGPoint, alpha: CGFloat) {
         let attributes: [NSAttributedString.Key: Any] = [
             .font: iconFont,
             .foregroundColor: NSColor.white.withAlphaComponent(alpha),
-            .paragraphStyle: paragraphStyle,
         ]
-        let textSize = (text as NSString).size(withAttributes: attributes)
-        // 全角の句読点は字面の左下に寄っているので、少し右上にずらして中央に見せる
-        let textRect = NSRect(x: 160, y: centerY - textSize.height / 2 + 60, width: 824, height: textSize.height)
-        (text as NSString).draw(in: textRect, withAttributes: attributes)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+        // 全角の句読点は字面の左下に寄っているので、文字の枠ではなく、見える範囲の中心で位置を合わせる
+        let glyphBounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        graphicsContext.cgContext.textPosition = CGPoint(
+            x: center.x - glyphBounds.midX, y: center.y - glyphBounds.midY
+        )
+        CTLineDraw(line, graphicsContext.cgContext)
     }
-    drawText("、。", centerY: 690, alpha: 1)
-    drawText("，．", centerY: 330, alpha: 0.75)
+    drawText("、。", center: upperSymbolsCenter, alpha: 1)
+    drawText("，．", center: lowerSymbolsCenter, alpha: 0.75)
 
     let arrow = NSBezierPath()
     arrow.lineWidth = 28
