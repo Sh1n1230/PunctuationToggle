@@ -33,6 +33,7 @@ PunctuationToggle/
 │   ├── lint/                       CI の「コーディング規約」ジョブのツールの版の固定と設定
 │   └── scripts/                    ワークフローから使うスクリプト
 ├── CLAUDE.md / AGENTS.md           AI のコーディングエージェント向けの指示（CLAUDE.md が正。AGENTS.md は参照だけ）
+├── .claude/settings.json           Claude Code の設定（Swift 用の LSP プラグインを有効にする。自分の環境だけ変えるときは、コミットされない .claude/settings.local.json に書く）
 ├── .claude/skills/japanese-tech-writing/  日本語の技術文書の規範（k16shikano の gist をそのまま入れたもの。文書の決まりで参照する）
 ├── NOTICE.md                       MIT License で受け入れた変更の著作権表示
 ├── ruff.toml                       Python の ruff の設定
