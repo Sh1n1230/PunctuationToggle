@@ -54,6 +54,9 @@ internal sealed class TrayApplication : ApplicationContext
 
     // キーボードのフックを登録し直せないままか。失敗の知らせを、続いている間は1回だけにする
     private bool isKeyboardHookMissing;
+
+    // マウスのフックが無いままか。失敗の知らせを、続いている間は1回だけにする
+    private bool isMouseHookMissing;
     // UI スレッドで設定し、フックの専用のスレッドで読む
     private volatile TriggerKeyRecorderForm? triggerKeyRecorder;
     private Icon? currentIcon;
@@ -73,7 +76,8 @@ internal sealed class TrayApplication : ApplicationContext
         keyboardHook = new KeyboardHook(
             HandleInput,
             HandleInputFailed,
-            reinstalled: errorCode => PostUnlessDisposed(() => NotifyIfKeyboardHookReinstallFailed(errorCode)));
+            reinstalled: (keyboardErrorCode, mouseErrorCode) =>
+                PostUnlessDisposed(() => NotifyIfHooksReinstallFailed(keyboardErrorCode, mouseErrorCode)));
 
         notifyIcon.ContextMenuStrip = CreateMenu();
         notifyIcon.MouseClick += (_, eventArgs) =>
@@ -85,7 +89,7 @@ internal sealed class TrayApplication : ApplicationContext
         };
         notifyIcon.Visible = true;
         UpdateDisplay();
-        NotifyIfMouseHookMissing();
+        NotifyIfMouseHookMissing(keyboardHook.MouseHookErrorCode);
 
         StartWatchingImeSettings();
         pollTimer.Tick += (_, _) =>
@@ -424,13 +428,15 @@ internal sealed class TrayApplication : ApplicationContext
     }
 
     /// <summary>
-    /// キーボードのフックを登録し直せなかった場合に、通知で知らせる。失敗が続いている間は1回だけにする。
-    /// 知らせないと、切り替えキーが効かないのに、タスクトレイの表示は正常のままになる。
+    /// フックを登録し直せなかった場合に、通知で知らせる。失敗が続いている間は、フックごとに1回だけにする。
+    /// 知らせないと、切り替えキーが効かない（または修飾キーを押したままのクリックで切り替わる）のに、
+    /// タスクトレイの表示は正常のままになる。
     /// </summary>
-    /// <param name="errorCode">登録し直せた場合は null、できなかった場合は Win32 のエラーコード。</param>
-    private void NotifyIfKeyboardHookReinstallFailed(int? errorCode)
+    /// <param name="keyboardErrorCode">キーボードのフックを登録し直せた場合は null、できなかった場合は Win32 のエラーコード。</param>
+    /// <param name="mouseErrorCode">マウスのフックを登録し直せた場合は null、できなかった場合は Win32 のエラーコード。</param>
+    private void NotifyIfHooksReinstallFailed(int? keyboardErrorCode, int? mouseErrorCode)
     {
-        if (errorCode is { } code && !isKeyboardHookMissing)
+        if (keyboardErrorCode is { } code && !isKeyboardHookMissing)
         {
             notifyIcon.ShowBalloonTip(
                 BalloonTipTimeoutMilliseconds,
@@ -439,22 +445,35 @@ internal sealed class TrayApplication : ApplicationContext
                 $"（タスクトレイのアイコンのクリックやメニューからは切り替えられます）。（{new Win32Exception(code).Message}）",
                 ToolTipIcon.Warning);
         }
-        isKeyboardHookMissing = errorCode is not null;
-    }
+        isKeyboardHookMissing = keyboardErrorCode is not null;
 
-    /// <summary>マウスのフックを登録できなかった場合に、起動時に1回だけ知らせる。</summary>
-    private void NotifyIfMouseHookMissing()
-    {
-        if (keyboardHook.MouseHookErrorCode is not { } errorCode)
+        // キーボードのフックが無い間は切り替えキーが効かないので、マウスの通知で上の通知を隠さない
+        // （状態だけは覚え、キーボードのフックが戻ってもマウスのフックが無ければ、そのときに知らせる）
+        if (isKeyboardHookMissing)
         {
+            isMouseHookMissing = isMouseHookMissing && mouseErrorCode is not null;
             return;
         }
-        notifyIcon.ShowBalloonTip(
-            BalloonTipTimeoutMilliseconds,
-            "PunctuationToggle",
-            "マウスの操作を監視できないため、切り替えキー（修飾キー）を押したままクリックしても、句読点が切り替わることがあります。" +
-            $"（{new Win32Exception(errorCode).Message}）",
-            ToolTipIcon.Warning);
+        NotifyIfMouseHookMissing(mouseErrorCode);
+    }
+
+    /// <summary>
+    /// マウスのフックを登録できなかった場合に、通知で知らせる（起動時と、登録し直したとき）。
+    /// 失敗が続いている間は1回だけにする。
+    /// </summary>
+    /// <param name="errorCode">登録できた場合は null、できなかった場合は Win32 のエラーコード。</param>
+    private void NotifyIfMouseHookMissing(int? errorCode)
+    {
+        if (errorCode is { } code && !isMouseHookMissing)
+        {
+            notifyIcon.ShowBalloonTip(
+                BalloonTipTimeoutMilliseconds,
+                "PunctuationToggle",
+                "マウスの操作を監視できないため、切り替えキー（修飾キー）を押したままクリックしても、句読点が切り替わることがあります。" +
+                $"（{new Win32Exception(code).Message}）",
+                ToolTipIcon.Warning);
+        }
+        isMouseHookMissing = errorCode is not null;
     }
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs eventArgs)
